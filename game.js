@@ -23,8 +23,8 @@ const ROLES = {
     how: '그날 밤 그 집을 조사하면 무조건 푸른 불이 나와. 하룻밤만 유지되고, 탐정이 조사하지 않으면 효과가 없어. 습격을 맡은 밤에는 못 써.', tip: '낮에 의심받은 사람에게 써. 탐정이 확인하러 갈 확률이 높아.' },
   gull: { name: '도둑갈매기', side: 'ghost', kind: 'steal', verb: '물건 훔치기', desc: '고른 집에 그날 밤 설치된 물건을 훔쳐.',
     how: '약등, 경보종, 그물, 망원경이 효과를 못 내고, 폭죽 상자도 사라져. 그물에 걸리지 않아. 주인은 도둑맞은 걸 알게 돼. 습격을 맡은 밤에는 못 써.', tip: '동료가 습격할 집을 먼저 털면 의사가 지켜도 소용없어.' },
-  sniper: { name: '저격수', side: 'ghost', kind: '', verb: '', min: 7, desc: '낮 토론 중에 한 명의 직업을 맞히면 그 사람을 탈락시켜.',
-    how: '커다란 물풍선 새총을 쏴. 틀리면 네가 탈락해. 하루에 한 번, 한 게임에 두 번까지 쏠 수 있고 진짜 직업을 맞혀야 해. 밤에는 습격만 할 수 있어. 7명 이상일 때만 나와.', tip: '직업을 스스로 밝힌 사람을 노려. 홀린 주민이면 빗나가니 조심해.' },
+  sniper: { name: '저격수', side: 'ghost', kind: '', verb: '', min: 8, desc: '낮 토론 중에 한 명의 직업을 맞히면 그 사람을 탈락시켜.',
+    how: '커다란 물풍선 새총을 쏴. 틀리면 네가 탈락해. 하루에 한 번, 한 게임에 두 번까지 쏠 수 있고 진짜 직업을 맞혀야 해. 밤에는 습격만 할 수 있어. 8명 이상일 때만 나와.', tip: '직업을 스스로 밝힌 사람을 노려. 홀린 주민이면 빗나가니 조심해.' },
   crate: { name: '폭죽장수', side: 'solo', kind: 'crate', verb: '폭죽 상자 설치', desc: '집마다 폭죽을 숨겨두고 한꺼번에 터뜨리면 혼자 이겨.',
     how: '하룻밤에 한 집씩 설치해. 살아있는 다른 집 절반 이상에 놓으면 불 붙이기 버튼이 켜져. 상자는 계속 남지만 아침마다 상자 개수가 모두에게 알려져. 불 붙이는 밤에 갇히면 실패해.', tip: '필요한 개수가 되면 바로 터뜨려. 끌수록 의심받아.' },
   raft: { name: '광대', side: 'solo', kind: '', verb: '', desc: '투표로 쫓겨나면 이겨. 일부러 의심을 사.',
@@ -47,12 +47,12 @@ const LIMITS = { n: [4, 12], ghosts: [0, 4], solos: [0, 2], night: [15, 90], day
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const deal = (pool, n, more = pool) => { let r = shuffle(pool); while (r.length < n) r = r.concat(shuffle(more)); return r.slice(0, n); };
-const autoGhosts = n => n < 7 ? 1 : n < 11 ? 2 : 3;
+const autoGhosts = n => n < 8 ? 1 : n < 12 ? 2 : 3; // 봇전 승률로 맞춘 값
 
 class Game {
   constructor(code, push, second = 1000) {
     Object.assign(this, { code, push, second, players: [], watchers: [], chat: [], phase: 'lobby', day: 0, dur: 0, end: 0, timers: [], seq: 0, nextId: 0,
-      cfg: { n: 8, ghosts: 0, solos: 1, night: 30, day: 60, vote: 25, bots: true, open: false, weather: true } });
+      cfg: { n: 8, ghosts: 0, solos: 1, night: 30, day: 60, vote: 25, bots: true, open: false, weather: true, reveal: 2 } });
   }
   P(id) { return this.players.find(p => p.id === id); }
   get alive() { return this.players.filter(p => p.alive); }
@@ -93,12 +93,12 @@ class Game {
 
   view(me) {
     const all = this.phase === 'end' || (me.watch ? this.cfg.open : !me.alive), ghost = this.side(me) === 'ghost';
-    const knows = p => all || p === me || !p.alive || (ghost && this.side(p) === 'ghost');
+    const knows = p => all || p === me || (!p.alive && this.cfg.reveal === 2) || (ghost && this.side(p) === 'ghost');
     return {
       code: this.code, me: me.id, gid: this.gid, watch: !!me.watch, watchers: this.watchers.length, weather: this.phase === 'lobby' ? 'clear' : this.weather, will: me.will || '', history: this.phase === 'end' ? this.history : [], absent: ghost && this.phase !== 'lobby' ? this.absent : null, shots: me.role === 'sniper' ? 2 - me.shots : 0, shotToday: me.shotDay === this.day, splash: this.phase === 'splash' ? this.splash : null, resumed: this.resumed,
       host: this.host, cfg: this.cfg, phase: this.phase, day: this.day,
       dur: this.dur, left: Math.max(0, (this.end - Date.now()) / 1000),
-      players: this.players.map(p => ({ id: p.id, seat: p.seat, name: p.name, animal: p.animal, bot: p.bot, on: p.on, alive: p.alive, wet: !!p.wet, fate: this.phase === 'dawn' && this.deaths.includes(p.id) ? p.fate : null, done: this.phase === 'day' && !!p.ready, role: this.phase !== 'lobby' && knows(p) ? (p === me && !all ? this.face(p) : p.role) : null })),
+      players: this.players.map(p => ({ id: p.id, seat: p.seat, name: p.name, animal: p.animal, bot: p.bot, on: p.on, alive: p.alive, wet: !!p.wet, team: !p.alive && this.phase !== 'lobby' && this.cfg.reveal ? this.side(p) : null, fate: this.phase === 'dawn' && this.deaths.includes(p.id) ? p.fate : null, done: this.phase === 'day' && !!p.ready, role: this.phase !== 'lobby' && knows(p) ? (p === me && !all ? this.face(p) : p.role) : null })),
       act: me.act || null, ready: !!me.ready, lastMed: me.last, canLight: me.role === 'crate' && this.cratesReady(me), crateGoal: this.crateGoal(me),
       crates: me.role === 'crate' || all ? this.crates || [] : [],
       mates: ghost || all ? this.alive.filter(p => p !== me && this.side(p) === 'ghost' && p.act).map(p => ({ id: p.id, ...p.act })) : [],
@@ -131,13 +131,14 @@ class Game {
     if (m.t === 'cfg' && id === this.host && this.phase === 'lobby') {
       const L = LIMITS[m.k];
       if (['bots', 'open', 'weather'].includes(m.k)) this.cfg[m.k] = !!m.v;
+      else if (m.k === 'reveal' && [0, 1, 2].includes(m.v)) this.cfg.reveal = m.v;
       else if (L && Object.hasOwn(LIMITS, m.k) && Number.isInteger(m.v)) this.cfg[m.k] = Math.min(L[1], Math.max(L[0], m.k === 'n' ? Math.max(m.v, this.players.length) : m.v));
     } else if (m.t === 'start' && id === this.host && this.phase === 'lobby') return this.start();
     else if (m.t === 'again' && id === this.host && this.phase === 'end') return this.toLobby();
     else if (m.t === 'chat') { if (!this.talk(p, m.text)) return; }
     else if (m.t === 'act' && this.phase === 'night' && p.alive) { if (!this.setAct(p, m.kind, m.to)) return; }
     else if (m.t === 'vote' && this.phase === 'vote' && p.alive && (m.to === -1 || (m.to !== id && this.P(m.to)?.alive))) this.votes[id] = m.to;
-    else if (m.t === 'will' && p.alive && !['lobby', 'end'].includes(this.phase)) p.will = String(m.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 100);
+    else if (m.t === 'will' && p.alive && this.phase !== 'end') p.will = String(m.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 100);
     else if (m.t === 'ready' && this.phase === 'day' && p.alive) p.ready = !p.ready;
     else if (m.t === 'shot') return this.shoot(p, m.to, m.role);
     else return;
@@ -150,13 +151,15 @@ class Game {
     if (ch) { this.say(ch, text, p.id); if (p.stat) p.stat.chat++; }
     return !!ch;
   }
+  // 탈락자 공개 범위: 2 직업, 1 편만, 0 비공개
+  tag(p) { return [``, ` ${SIDES[this.side(p)].name} 쪽이었어.`, ` 직업은 ${ROLES[p.role].name}.`][this.cfg.reveal]; }
   lastWords(p) { if (p.will) this.say('sys', `${p.name}의 유언: "${p.will}"`); }
   shoot(p, to, role) {
     const q = this.P(to);
     if (this.phase !== 'day' || !p.alive || p.role !== 'sniper' || p.shots >= 2 || p.shotDay === this.day || !q?.alive || this.side(q) === 'ghost' || typeof role !== 'string' || !Object.hasOwn(ROLES, role)) return;
     p.shots++; p.shotDay = this.day; const hit = q.role === role, v = hit ? q : p, left = (this.end - Date.now()) / this.second, dur = this.dur;
     v.alive = false; this.splash = { id: v.id, hit };
-    this.say('sys', hit ? `${v.name}: 날아온 물풍선에 맞아 풍덩 빠졌어. 직업은 ${ROLES[v.role].name}.` : `${v.name}: 저격이 빗나가서 물풍선이 되돌아왔어. 저격수였어!`);
+    this.say('sys', hit ? `${v.name}: 날아온 물풍선에 맞아 풍덩 빠졌어.${this.tag(v)}` : `${v.name}: 저격이 빗나가서 물풍선이 되돌아왔어. 저격수였어!`);
     this.lastWords(v);
     this.go('splash', 5, () => this.over() || this.talkTime(Math.max(5, left), dur));
   }
@@ -201,13 +204,13 @@ class Game {
     const g = Math.min(c.ghosts || autoGhosts(n), Math.floor((n - 1) / 2)), s = Math.min(c.solos, Math.max(0, n - 2 * g - 1));
     const roles = shuffle([...deal(['fog', 'weed', 'gull', 'sniper'].filter(k => n >= (ROLES[k].min || 0)), g, ['fog', 'weed', 'gull']), ...deal(['crate', 'raft'], s), ...deal([...VILLAGE, 'haunted'], n - g - s, VILLAGE)]);
     this.gid = Math.random().toString(36).slice(2);
-    this.players.forEach((p, i) => Object.assign(p, { role: roles[i], alive: true, act: null, ready: false, wet: false, last: null, won: false, sus: null, shots: 0, shotDay: 0, loud: false, will: '', stat: { vote: 0, net: 0, guest: 0, trip: 0, chat: 0 }, mask: roles[i] === 'haunted' ? pick(VILLAGE) : null }));
+    this.players.forEach((p, i) => Object.assign(p, { role: roles[i], alive: true, act: null, ready: false, wet: false, last: null, won: false, sus: null, shots: 0, shotDay: 0, loud: false, stat: { vote: 0, net: 0, guest: 0, trip: 0, chat: 0 }, mask: roles[i] === 'haunted' ? pick(VILLAGE) : null }));
     this.absent = pick(VILLAGE.filter(k => !this.players.some(p => p.role === k || p.mask === k))) || null; // 악당에게만 알려주는, 이번 판에 없는 직업
     Object.assign(this, { day: 0, crates: [], history: [], weather: 'clear', chat: [], claim: null, result: null, votes: {} });
     this.say('sys', `주민 ${n}명 중 악당 ${g}명, 중립 ${s}명이 숨어 있어.`);
     this.night();
   }
-  toLobby() { this.stop(); this.players = this.players.filter(p => p.on && !p.bot); for (const p of this.players) Object.assign(p, { alive: true, role: null, wet: false, act: null }); this.chat = []; this.day = 0; this.go('lobby', 0); }
+  toLobby() { this.stop(); this.players = this.players.filter(p => p.on && !p.bot); for (const p of this.players) Object.assign(p, { alive: true, role: null, wet: false, act: null, will: '' }); this.chat = []; this.day = 0; this.go('lobby', 0); }
 
   night() {
     this.day++; this.claim = null;
@@ -285,7 +288,7 @@ class Game {
     this.go('resolve', 9.5, () => fest ? this.finish('solo', [fest.who], '폭죽 축제가 열렸다!', 'festival') : this.dawn());
   }
   dawn() {
-    for (const id of this.deaths) { const p = this.P(id); p.alive = false; p.fate = this.history.at(-1).fates[id] = pick(Object.keys(FATES)); this.say('sys', `${p.name}: ${FATES[p.fate]}. 직업은 ${ROLES[p.role].name}.`); this.lastWords(p); }
+    for (const id of this.deaths) { const p = this.P(id); p.alive = false; p.fate = this.history.at(-1).fates[id] = pick(Object.keys(FATES)); this.say('sys', `${p.name}: ${FATES[p.fate]}.${this.tag(p)}`); this.lastWords(p); }
     if (this.day === 3) for (const p of this.alive) if (p.role === 'haunted') { p.mask = null; this.say('me', '안개가 걷혔어. 사실 넌 홀린 주민이었어! 지금까지 얻은 정보는 믿지 마.', null, p.id); }
     if (!this.deaths.length) this.say('sys', '밤사이 모두 무사했어.');
     for (const id of this.bells) this.say('sys', `밤에 ${this.P(id).name}네 종이 울렸어!`);
@@ -302,7 +305,7 @@ class Game {
     this.exiled = top[0] && +top[0][0] !== -1 && top[0][1] !== top[1]?.[1] ? +top[0][0] : null;
     if (this.exiled === null) { this.say('sys', '의견이 모이지 않아 아무도 떠나지 않았어.'); return this.go('exile', 3.5, () => this.night()); }
     const p = this.P(this.exiled); p.alive = false; if (p.role === 'raft') p.won = true;
-    this.say('sys', `${p.name}이(가) 뗏목에 실려 떠났어. 직업은 ${ROLES[p.role].name}.`); this.lastWords(p); if (this.history.length) this.history.at(-1).exiled = p.id;
+    this.say('sys', `${p.name}이(가) 뗏목에 실려 떠났어.${this.tag(p)}`); this.lastWords(p); if (this.history.length) this.history.at(-1).exiled = p.id;
     this.go('exile', 8, () => this.over() || this.night());
   }
   over() {
