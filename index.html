@@ -72,7 +72,7 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
         <div id="join"><input id="code" maxlength="4" placeholder="방 코드 4글자" aria-label="방 코드" autocomplete="off"><button id="enter">참가</button></div>
       </div>
       <button id="solo">봇이랑 하기</button>
-      <button id="book0">직업 도감</button>
+      <button id="book0">룰북</button>
       <p id="err" role="alert"></p><p id="hint" hidden>친구랑 같이 하려면 server.js를 실행하고 그 주소로 들어오면 돼.</p>
     </div></div>
   </main>
@@ -80,15 +80,28 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
     <form id="say"><input id="msg" maxlength="120" autocomplete="off" aria-label="채팅"><button>보내기</button></form></aside>
 </div>
 <style>
+#reveal{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#0a1f2bb0;padding:16px}
+#rcard{display:grid;justify-items:center;gap:8px;width:min(400px,100%);padding:22px;background:#12333d;animation:flip .7s cubic-bezier(.2,1.4,.5,1)}#rcard strong{font-size:44px;line-height:1.1}#rcard canvas{width:144px;height:144px}#rcard p{margin:0}#rcard .goal,#rcard small{color:var(--soft)}
+@keyframes flip{from{transform:rotateY(90deg) scale(.6)}}
 #guide{width:min(720px,calc(100% - 24px));max-height:86dvh;background:#12333d;color:var(--ink);border:3px solid #0a1f2b;box-shadow:inset 0 0 0 3px #2c626b;padding:0 20px 20px;overflow-y:auto}
 #guide::backdrop{background:#0a1f2bcc}#guide header{position:sticky;top:0;background:#12333d;display:flex;justify-content:space-between;align-items:center;padding:14px 0 10px}
 #guide h2,#guide h3,#guide h4{margin:0}#guide h2{font-size:24px}#guide h3{font-size:20px;margin:20px 0 4px}#guide h4{font-size:17px;margin-top:14px}#guide p{margin:3px 0}#guide .dim{color:var(--soft)}
 </style>
-<dialog id="guide" aria-labelledby="gt"><header><h2 id="gt">직업 도감</h2><button id="shut">닫기</button></header><div id="roles"></div></dialog>
+<dialog id="guide" aria-labelledby="gt"><header><h2 id="gt">물안개 마을 룰북</h2><button id="shut">닫기</button></header><h3>어떤 게임이야?</h3><p>마을 사람인 척하는 악당을 찾아내는 추리 게임이야. 4~12명이 하고, 직업은 비밀로 하나씩 받아.</p>
+<h3>하루 순서</h3>
+<h4>1. 밤</h4><p>능력을 쓸 집을 하나 골라. 할 일이 없으면 쉬기를 눌러. 악당끼리만 채팅할 수 있고, 첫날 밤은 습격이 없어.</p>
+<h4>2. 깊은 밤</h4><p>배를 타고 가서 설치해. 결과는 나에게만 노란 글씨로 나와.</p>
+<h4>3. 새벽</h4><p>습격당한 사람과 직업, 울린 종, 젖은 사람, 숨겨진 폭죽 상자 수가 모두에게 공개돼.</p>
+<h4>4. 낮 토론</h4><p>광장에 모여 이야기해. 모두 토론 끝내기를 누르면 바로 투표로 넘어가.</p>
+<h4>5. 투표</h4><p>가장 많이 뽑힌 한 명이 뗏목을 타고 떠나고 직업이 공개돼. 동점이거나 "아무도 안 보내기"가 가장 많으면 아무도 안 떠나.</p>
+<h3>밤에 처리되는 순서</h3><p>가두기, 그물, 나머지 설치, 습격, 정보 확인 순서야. 그래서 갇히거나 그물에 걸리면 습격도 실패해.</p>
+<h3>탈락하면</h3><p>모두의 직업과 밤에 움직이는 모습을 구경할 수 있고, 탈락자끼리만 채팅해. 습격당하면 아래 중 하나로 사라져. 연출만 다르고 효과는 같아.</p><p class="dim" id="fates"></p>
+<h3>직업</h3><div id="roles"></div></dialog>
+<div id="reveal" hidden><button id="rcard"><small>내 직업은</small><canvas width="96" height="96"></canvas><strong></strong><span class="tag"></span><p></p><p class="goal"></p><small>눌러서 닫기</small></button></div>
 <script src="game.js"></script>
 <script>
 {
-const { Game, ROLES, SIDES, ANIMALS, LIMITS, autoGhosts } = Mist, $ = i => document.getElementById(i), TAU = Math.PI * 2;
+const { Game, ROLES, SIDES, FATES, ANIMALS, LIMITS, autoGhosts } = Mist, $ = i => document.getElementById(i), TAU = Math.PI * 2;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COLORS = ['#ef6b5a', '#4fa8d8', '#f2b84b', '#6fbf73', '#b07cd8', '#f08fb4', '#3fb8a8', '#d98a4e', '#7f8fe0', '#c9d45c', '#e05c8a', '#9aa7ad'];
@@ -119,7 +132,7 @@ function listen({ code, token }) {
 function recv(v) {
   const old = S; S = v; const k = v.phase + v.day;
   t0 = now() - (v.dur - v.left);
-  if (k !== key) { key = k; sel = null; fx = []; fired = {}; banner(); lastNote = Math.max(0, ...seen); setTimeout(ui, 6100); }
+  if (k !== key) { key = k; sel = null; fx = []; fired = {}; banner(); card(); lastNote = Math.max(0, ...seen); setTimeout(ui, 6100); }
   for (const c of v.chat) if (!seen.has(c.id)) { seen.add(c.id); if (old && c.from !== null && c.ch !== 'me') bubble[c.from] = { text: c.text, t: now() }; }
   for (const p of v.players) if (!(p.id in born)) born[p.id] = now();
   for (const i in v.votes) if (voteT[i]?.to !== v.votes[i]) voteT[i] = { to: v.votes[i], t: now() };
@@ -129,13 +142,22 @@ function recv(v) {
 let lastNote = 0, sel = null, fx = [], fired = {}, voteT = {}; const seen = new Set(), bubble = {}, born = {};
 const P = id => S.players.find(p => p.id === id);
 
+let rt;
+function card() { // 첫날 밤 시작할 때 내 직업을 화면 가운데에
+  clearTimeout(rt); const me = P(S.me), left = 7 - (now() - t0), show = S.phase === 'night' && S.day === 1 && left > 0; $('reveal').hidden = !show; if (!show) return;
+  const r = ROLES[me.role], c = $('rcard'), q = c.querySelector('canvas').getContext('2d'), keep = [g, N];
+  g = q; N = 0; q.clearRect(0, 0, 96, 96); animal(me.animal, 48, 88, 1.1, COLORS[me.seat], { t: 1 }); [g, N] = keep;
+  c.querySelector('strong').textContent = r.name; const s = c.querySelector('.tag'); s.className = 'tag ' + r.side; s.textContent = SIDES[r.side].name;
+  c.querySelectorAll('p')[0].textContent = r.desc; c.querySelector('.goal').textContent = '이기는 법: ' + (r.side === 'solo' ? r.desc : SIDES[r.side].goal); c.querySelector('.goal').hidden = r.side === 'solo';
+  c.focus(); rt = setTimeout(hideCard, left * 1000);
+}
 /* ---------- 패널 ---------- */
 const NAMES = { lobby: '대기실', night: '밤', resolve: '깊은 밤', dawn: '새벽', day: '낮 토론', vote: '투표', exile: '뗏목', end: '게임 끝' };
 let bt;
 function banner() {
   const me = P(S.me), n = id => P(id)?.name;
-  const m = { night: [`${S.day}일째 밤`, me.alive ? '무엇을 할지 골라줘' : '구경하는 중'], resolve: ['배들이 움직인다', ''],
-    dawn: S.deaths.length ? [`${S.deaths.map(n).join(', ')}네 등불이 꺼졌다`, S.deaths.map(i => ROLES[P(i).role].name).join(', ')] : S.bells.length ? [`${n(S.bells[0])}네 종이 울렸다`, '모두 무사해'] : ['평화로운 아침', ''],
+  const m = { night: S.day === 1 ? null : [`${S.day}일째 밤`, me.alive ? '무엇을 할지 골라줘' : '구경하는 중'], resolve: ['배들이 움직인다', ''],
+    dawn: S.deaths.length ? [`${S.deaths.map(n).join(', ')} 탈락`, S.deaths.map(i => `${FATES[P(i).fate]}. 직업은 ${ROLES[P(i).role].name}`).join(', ')] : S.bells.length ? [`${n(S.bells[0])}네 종이 울렸다`, '모두 무사해'] : ['평화로운 아침', ''],
     day: ['토론 시간', '누가 악당일까?'], vote: ['뗏목 투표', '태워 보낼 집을 골라줘'],
     exile: S.exiled === null ? ['아무도 떠나지 않았다', ''] : [`${n(S.exiled)}, 뗏목에 오르다`, ROLES[P(S.exiled).role].name], end: [S.result?.title, S.result ? '승리: ' + S.result.ids.map(n).join(', ') : ''] }[S.phase];
   const b = $('banner'); clearTimeout(bt); b.classList.remove('on'); if (!m) return;
@@ -178,7 +200,7 @@ function ui() {
     if (S.phase !== 'end') h += `<p><b>이기는 법</b> ${SIDES[r.side].goal}</p><p><b>자세히</b> ${r.how}</p>${SIDES[r.side].more ? `<p><b>습격</b> ${SIDES[r.side].more}</p>` : ''}<p><b>팁</b> ${r.tip}</p>`;
     if (S.phase === 'end') h += `<div>${S.players.map(p => `<div class="row"><span style="color:${COLORS[p.seat]}">${esc(p.name)}</span><span class="tag ${ROLES[p.role].side}">${ROLES[p.role].name}</span>${S.result.ids.includes(p.id) ? '승리' : ''}</div>`).join('')}</div>${host ? '<button class="main" id="again">대기실로</button>' : '<p>방장이 다시 열길 기다리는 중.</p>'}`;
   }
-  h += '<button id="book">직업 도감</button>';
+  h += '<button id="book">룰북</button>';
   if (h !== ui.h) { // 바뀔 때만 다시 그려서 초점과 스크롤을 지킨다
     const f = document.activeElement, id = $('top').contains(f) && (f.id ? '#' + f.id : [...f.attributes].filter(a => /^data-(to|k|kind|skip)$/.test(a.name)).map(a => `[${a.name}="${a.value}"]`).join('')), up = f?.getAttribute?.('aria-label'), y = $('top').scrollTop;
     $('top').innerHTML = ui.h = h; $('top').scrollTop = y;
@@ -197,6 +219,8 @@ $('top').onclick = e => {
   else if ('skip' in d) send({ t: 'vote', to: -1 });
   else ({ book: () => $('guide').showModal(), bots: () => send({ t: 'cfg', k: 'bots', v: !S.cfg.bots }), start: () => send({ t: 'start' }), again: () => send({ t: 'again' }), ready: () => send({ t: 'ready' }), rest: () => send({ t: 'act', kind: 'rest' }), light: () => send({ t: 'act', kind: 'light' }) })[b.id]?.();
 };
+$('fates').textContent = Object.values(FATES).join(' / ');
+const hideCard = () => { $('reveal').hidden = true; }; $('reveal').onclick = hideCard;
 $('book0').onclick = () => $('guide').showModal(); $('shut').onclick = () => $('guide').close(); $('guide').onclick = e => e.target === $('guide') && $('guide').close();
 $('roles').innerHTML = Object.entries(SIDES).map(([k, s]) => `<h3><span class="tag ${k}">${s.name}</span></h3><p>${s.goal}. ${s.more || ''}</p>` + Object.values(ROLES).filter(r => r.side === k).map(r => `<h4>${r.name}</h4><p>${r.desc}</p><p class="dim">${r.how}</p><p class="dim">팁: ${r.tip}</p>`).join('')).join('');
 $('say').onsubmit = e => { e.preventDefault(); if ($('msg').value.trim()) send({ t: 'chat', text: $('msg').value }); $('msg').value = ''; };
@@ -427,7 +451,7 @@ function frame() {
   homes = layout(slots); const h = id => { const i = ps.findIndex(p => p.id === id); return i < 0 ? null : Object.assign(homes[i], { id }); };
   // 카메라
   let f = null, z = 1; if (S && !calm) { const mine = P(S.me).alive && S.trips?.find(x => x.who === S.me);
-    if (ph === 'resolve' && mine && T > .6 && T < 7.6) { f = h(T < 2 ? mine.who : mine.to); z = 1.55; } if (ph === 'dawn' && S.deaths.length && T < 5) { f = h(S.deaths[Math.min(S.deaths.length - 1, Math.floor(T / 5 * S.deaths.length))]); z = 1.5; } if (ph === 'exile' && S.exiled !== null && T < 4.2) { f = { x: plaza.x, y: plaza.y + 40 * hs, s: hs }; z = 1.35; } }
+    if (ph === 'resolve' && mine && T > .6 && T < 7.6) { f = h(T < 2 ? mine.who : mine.to); z = 1.55; } if (ph === 'dawn' && S.deaths.length && T < 6.6) { f = h(S.deaths[0]); z = 1.5; } if (ph === 'exile' && S.exiled !== null && T < 4.2) { f = { x: plaza.x, y: plaza.y + 40 * hs, s: hs }; z = 1.35; } }
   const tx = f ? f.x - W / 2 : 0, ty = f ? f.y - 50 * f.s - H / 2 : 0; cam.x += (tx - cam.x) * .05; cam.y += (ty - cam.y) * .05; cam.z += (z - cam.z) * .05;
   const view = (c, k) => { const q = v => Math.round(v / PX) * PX; c.setTransform(k, 0, 0, k, 0, 0); c.translate(q(W / 2 - (W / 2 + cam.x) * cam.z), q(H / 2 - (H / 2 + cam.y) * cam.z)); c.scale(cam.z, cam.z); };
   view(g, 1 / PX);
@@ -446,10 +470,11 @@ function frame() {
       if (S.crates.includes(p.id) && p.alive) at(q.x + POS.crate[0] * q.s, q.y + POS.crate[1] * q.s, () => ITEM.crate(t), q.s);
       if (ph === 'dawn' && S.bells.includes(p.id)) { ITEM.ring = Math.sin(t * 16) * .5; at(q.x + 4 * q.s, q.y - 140 * q.s, () => ITEM.bell(t), q.s); ITEM.ring = 0; for (let k = 0; k < 3; k++) { const u = (t * .9 + k / 3) % 1; g.globalAlpha = 1 - u; g.beginPath(); g.arc(q.x, q.y - 150 * q.s, 90 * u * q.s, 0, TAU); line('#ffd45e', 3); } g.globalAlpha = 1; }
       const { x: X, y: Y } = PORCH(q);
-      if (dead) { if (T < 1.8) animal(p.animal, X, Y, q.s, COLORS[p.seat], { t }); else { once('x' + p.id, () => spark(q.x - 54 * q.s, q.y - 80 * q.s, 26, ['#8b98a5', '#cfe0ea', '#ff9a4d'], 90 * q.s)); const u = cl((T - 1.8) / 3.4); g.globalAlpha = (1 - u) * .8; glow(X, Y - 30 * q.s - u * 110 * q.s, 60 * q.s, '#cfe9ff', .7); animal(p.animal, X + Math.sin(u * 9) * 10, Y - u * 110 * q.s, q.s, '#dfeaf5', { t }); g.globalAlpha = 1; } return; }
+      if (dead) { if (T > 1.8) once('x' + p.id, () => spark(q.x - 54 * q.s, q.y - 80 * q.s, 26, ['#8b98a5', '#cfe0ea', '#ff9a4d'], 90 * q.s)); return; }
       const quiet = ph === 'night' || ph === 'resolve', away = ph === 'resolve' && S.trips.some(x => x.who === p.id && x.kind !== 'boat');
       if (!away && !quiet && p.alive) skiff(q.x + 100 * q.s, q.y + 12 * q.s, q.s * .8, 0, t, COLORS[p.seat]);
     }]);
+    if (ph === 'dawn' && p.fate) L.push([q.y + 30 * q.s, () => fate(p, q, T, t)]);
     if (ph === 'exile' && S.exiled === p.id) return L.push([1e9, () => raft(p, seat(i), q.s, T, t)]);
     const o = spot(i, T), busy = ph === 'resolve' && S.trips.some(x => x.who === p.id && x.kind !== 'boat'), gone = ph === 'dawn' && S.deaths.includes(p.id), up = S ? cl((t - born[p.id]) / .9) : 1;
     if (p.alive && !busy && !gone && up > .7 && (o.u > 0 || ph === 'dawn' || (p.id === S?.me))) L.push([o.u > 0 ? o.y + (o.u < .5 ? 26 * q.s : 0) : q.y + .5, () => animal(p.animal, o.x, o.y, q.s * back((up - .7) * 3.3), COLORS[p.seat], { t: t + p.seat, wet: p.wet, flip: o.mv ? o.flip : o.u === 1 && o.x > plaza.x, wave: S && (ph === 'lobby' && t - born[p.id] < 4 || ph === 'end' && S.result.ids.includes(p.id)) })]);
@@ -462,6 +487,30 @@ function frame() {
   mist(t); snap(); g = out; out.setTransform(1, 0, 0, 1, 0, 0); out.imageSmoothingEnabled = false; out.drawImage(low, 0, 0, low.width * PX * D, low.height * PX * D); view(out, D); // 글자만 원래 해상도
   if (S) ps.forEach((p, i) => label(p, homes[i])); if (S && ph !== 'night' && ph !== 'resolve') ps.forEach((p, i) => p.alive && speech(p, homes[i], spot(i, T)));
   if (S) $('clock').textContent = S.dur ? Math.max(0, Math.ceil(S.dur - T)) : '';
+}
+function fate(p, q, T, t) { // 습격당한 주민이 사라지는 다섯 가지 연출. x, y는 앞마당 자리
+  const s = q.s, { x, y } = PORCH(q), u = cl((T - 1.4) / 3.6), e = ease(u), c = COLORS[p.seat], me = (X, Y, k = s, o = {}) => k > .06 && animal(p.animal, X, Y, k, c, { t, ...o }), fade = 1 - cl((u - .8) / .2);
+  const drops = (X, Y, n = 26) => spark(X, Y, n, ['#bff0ff', '#ffffff', '#7fc4ff'], 150 * s);
+  if (u <= 0) return me(x + Math.sin(t * 30) * 1.5 * s, y); // 덜덜 떠는 예고
+  if (u >= 1) return;
+  g.save(); g.globalAlpha = fade;
+  if (p.fate === 'wave') {
+    const wx = x + (-190 + e * 420) * s, hit = wx > x - 20 * s, X = hit ? wx + 24 * s : x; me(X, y - (hit ? 26 + Math.sin(t * 9) * 8 : 0) * s, s, { flip: hit && t * 6 % 2 < 1, wave: hit }); if (hit) once('f' + p.id, () => drops(x, y - 30 * s, 40));
+    at(wx, y + 30 * s, () => { for (const [k, col] of [[0, '#2b6f96'], [16, '#4fa9c8']]) { g.beginPath(); g.moveTo(-110 + k, 0); g.bezierCurveTo(-60 + k, -20, -30 + k, -105 + k, 34, -92 + k); g.bezierCurveTo(4, -76 + k, 14, -40, 46, 0); g.closePath(); fill(col); } for (let i = 0; i < 6; i++) el(34 - i * 11, -90 + i * i * 1.6 + Math.sin(t * 8 + i) * 3, 9, 7, '#eefaf4'); }, s);
+  } else if (p.fate === 'weed') {
+    const d = ease((u - .35) / .5) * 80 * s; g.save(); g.beginPath(); g.rect(x - 90 * s, y - 130 * s, 180 * s, 134 * s); g.clip(); me(x + Math.sin(t * 14) * 3 * s, y + d, s, { wave: 1 }); g.restore();
+    const up = back(u * 3) * (1 - ease((u - .7) / .25)); for (let i = 0; i < 7; i++) { const X = x + (i - 3) * 9 * s; g.beginPath(); g.moveTo(X, y + 6 * s); g.quadraticCurveTo(X + Math.sin(t * 5 + i) * 16 * s, y - 26 * s * up, x + (i - 3) * 3 * s, y - (34 + i % 3 * 14) * s * up); line(i % 2 ? '#2f8f6c' : '#49b07a', 6 * s); }
+    if (u > .75) once('f' + p.id, () => drops(x, y));
+  } else if (p.fate === 'bubble') {
+    const Y = y - ease((u - .2) / .7) * 130 * s, k = back(u * 4), pop = u > .9; if (!pop) { me(x + Math.sin(t * 2) * 8 * s, Y - 6 * s, s * .9); el(x + Math.sin(t * 2) * 8 * s, Y - 32 * s, 42 * s * k, 42 * s * k, '#9fe4ff44'); line('#dff8ff', 3 * s); el(x - 16 * s, Y - 50 * s, 8 * s, 5 * s, '#ffffffcc', -.6); } else once('f' + p.id, () => drops(x, Y - 30 * s, 40));
+  } else if (p.fate === 'whirl') {
+    const X = x + 30 * s, Y = y + 34 * s, a = t * 9, k = 1 - ease((u - .15) / .75); for (let i = 5; i > 0; i--) { g.beginPath(); g.ellipse(X, Y, i * 13 * s, i * 5 * s, 0, a + i, a + i + 4.4); line(i % 2 ? '#dff8ff' : '#4fa9c8', 4 * s); } el(X, Y, 11 * s, 4 * s, '#123c50');
+    me(X + Math.cos(a) * 46 * s * k * cl(u * 5) + (x - X) * (1 - cl(u * 5)), Y + Math.sin(a) * 17 * s * k * cl(u * 5) + (y - Y) * (1 - cl(u * 5)), s * (.15 + .85 * k), { flip: Math.cos(a) < 0 }); if (u > .88) once('f' + p.id, () => drops(X, Y));
+  } else {
+    const go = ease((u - .4) / .6), X = x + go * 150 * s, Y = y + Math.min(1, go * 5) * 28 * s + Math.sin(t * 3) * 2 * s * go, k = back(u * 4); once('f' + p.id, () => drops(x, y - 30 * s, 20)); me(X, Y, s, { t: 1 });
+    g.globalAlpha = fade * .55; rr(X - 28 * s, Y - 68 * s * k, 56 * s, 74 * s * k, 0, '#a8e6ff'); g.globalAlpha = fade; line('#eefcff', 3 * s); seg(X - 18 * s, Y - 54 * s * k, X - 18 * s, Y - 30 * s * k, '#ffffff', 5 * s);
+  }
+  g.restore();
 }
 function raft(p, o, s, T, t) {
   const dx = plaza.x, dy = plaza.y + plaza.ry + 24 * s, go = ease((T - 3.4) / 4.2), k = s, x = dx - (1 - ease(T / 1.6)) * 200 * s + go * W * .3, y = dy + Math.sin(go * 5) * 10 * s; g.globalAlpha = 1 - cl((T - 6.2) / 1.4);

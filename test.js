@@ -1,5 +1,5 @@
 // node test.js : 규칙 판정 + 모든 인원수 자동 대전
-const assert = require('assert'), { Game, ROLES } = require('./game.js');
+const assert = require('assert'), { Game, ROLES, FATES } = require('./game.js');
 function table(roles) { const g = new Game('T', () => {}); g.cfg.bots = false; g.cfg.n = roles.length; roles.forEach((r, i) => g.join('p' + i, null)); g.start(); g.stop(); g.players.forEach((p, i) => { p.role = roles[i]; p.act = null; }); g.day = 2; g.go = (ph, d, n) => { g.phase = ph; g.next = n; }; return g; }
 const act = (g, ...a) => { a.forEach(([i, kind, to]) => assert(g.setAct(g.P(i), kind, to), kind)); g.resolve(); };
 let g = table(['fog', 'med', 'bell', 'lens', 'candle']);
@@ -12,6 +12,7 @@ assert(!g.deaths.length && g.P(0).wet);
 g = table(['weed', 'net', 'bell', 'rope', 'candle']); act(g, [0, 'attack', 2], [3, 'rope', 0]); assert(!g.deaths.length);
 g = table(['weed', 'net', 'bell', 'rope', 'candle']); act(g, [0, 'weed', 2], [4, 'candle', 2]); assert.equal(g.P(4).sus, 2);
 g = table(['fog', 'net', 'bell', 'rope', 'candle']); act(g, [0, 'attack', 2]); assert.deepEqual(g.deaths, [2]);
+g.dawn(); assert(FATES[g.view(g.P(1)).players[2].fate] && !g.view(g.P(1)).players[0].fate); g.P(2).alive = true; g.phase = 'resolve';
 const v = g.view(g.P(1)); assert(v.players.every(p => p.id === 1 || !p.role) && !v.trips.length && !v.deaths.length, '비밀 정보 노출');
 g = table(['fog', 'crate', 'bell', 'rope', 'candle']); g.crates = [2, 3]; act(g, [1, 'light']); g.next(); assert.deepEqual(g.result.ids, [1]);
 g = table(['fog', 'raft', 'bell', 'rope', 'candle']); g.votes = { 0: 1, 2: 1, 3: -1 }; g.exile(); assert(g.P(1).won && !g.P(1).alive);

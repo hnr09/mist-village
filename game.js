@@ -29,6 +29,7 @@ const SIDES = {
   ghost: { name: '악당', goal: '살아있는 악당 수가 나머지와 같거나 많아지면 승리', more: '악당끼리는 서로 알고 밤에 채팅할 수 있어. 둘째 밤부터 능력 대신 습격을 고를 수 있는데, 팀 전체에서 하룻밤에 한 번이고 마지막에 고른 사람이 맡아.' },
   solo: { name: '중립', goal: '어느 편도 아니고 자기 목표를 이루면 승리' },
 };
+const FATES = { wave: '큰 파도에 휩쓸려 갔어', weed: '물풀에 발목이 감겨 끌려갔어', bubble: '거대한 물방울에 갇혀 날아갔어', whirl: '소용돌이에 빙글빙글 빨려 들어갔어', ice: '꽁꽁 얼어서 둥둥 떠내려갔어' };
 const VILLAGE = ['candle', 'lens', 'net', 'med', 'bell', 'boat', 'rope'];
 const ANIMALS = ['otter', 'frog', 'duck', 'cat', 'fox', 'rabbit', 'turtle', 'bear', 'raccoon', 'mouse', 'penguin', 'axolotl'];
 const BOTS = ['보리', '콩이', '단추', '모찌', '도토리', '호두', '감자', '누룽지', '달래', '오디', '수수', '참깨'];
@@ -79,7 +80,7 @@ class Game {
     return {
       code: this.code, me: me.id, host: this.host, cfg: this.cfg, phase: this.phase, day: this.day,
       dur: this.dur, left: Math.max(0, (this.end - Date.now()) / 1000),
-      players: this.players.map(p => ({ id: p.id, seat: p.seat, name: p.name, animal: p.animal, bot: p.bot, on: p.on, alive: p.alive, wet: !!p.wet, done: this.phase === 'day' && !!p.ready, role: this.phase !== 'lobby' && knows(p) ? p.role : null })),
+      players: this.players.map(p => ({ id: p.id, seat: p.seat, name: p.name, animal: p.animal, bot: p.bot, on: p.on, alive: p.alive, wet: !!p.wet, fate: this.phase === 'dawn' && this.deaths.includes(p.id) ? p.fate : null, done: this.phase === 'day' && !!p.ready, role: this.phase !== 'lobby' && knows(p) ? p.role : null })),
       act: me.act || null, ready: !!me.ready, lastMed: me.last, canLight: me.role === 'crate' && this.cratesReady(me), crateGoal: this.crateGoal(me),
       crates: me.role === 'crate' || all ? this.crates || [] : [],
       mates: ghost || all ? this.alive.filter(p => p !== me && this.side(p) === 'ghost' && p.act).map(p => ({ id: p.id, ...p.act })) : [],
@@ -173,7 +174,8 @@ class Game {
     this.day++; this.claim = null;
     for (const p of this.players) Object.assign(p, { act: null, ready: false, wet: false });
     this.say('sys', this.day === 1 ? '첫째 밤이야. 첫날은 습격이 없어.' : `${this.day}일째 밤이 왔어.`);
-    this.go('night', this.hurry(this.cfg.night), () => this.resolve());
+    this.go('night', this.hurry(this.cfg.night) + (this.day === 1 ? 5 : 0), // 첫날은 직업 카드 읽는 시간을 더 준다
+      () => this.resolve());
   }
   hurry(s) { return this.alive.some(p => p.on && !p.bot) ? s : Math.min(s, 12); }
 
@@ -223,14 +225,14 @@ class Game {
     this.go('resolve', 9.5, () => fest ? this.finish('solo', [fest.who], '폭죽 축제가 열렸다!', 'festival') : this.dawn());
   }
   dawn() {
-    for (const id of this.deaths) { const p = this.P(id); p.alive = false; this.say('sys', `${p.name}네 등불이 꺼졌어. 직업은 ${ROLES[p.role].name}.`); }
+    for (const id of this.deaths) { const p = this.P(id); p.alive = false; p.fate = pick(Object.keys(FATES)); this.say('sys', `${p.name}: ${FATES[p.fate]}. 직업은 ${ROLES[p.role].name}.`); }
     if (!this.deaths.length) this.say('sys', '밤사이 모두 무사했어.');
     for (const id of this.bells) this.say('sys', `밤에 ${this.P(id).name}네 종이 울렸어!`);
     const wet = this.alive.filter(p => p.wet).map(p => p.name);
     if (wet.length) this.say('sys', `${wet.join(', ')} 흠뻑 젖어 있네?`);
     const c = this.alive.filter(p => this.crates.includes(p.id)).length;
     if (c) this.say('sys', `마을에서 화약 냄새가 나. 숨겨진 상자 ${c}개.`);
-    this.go('dawn', 6, () => this.over() || this.go('day', this.hurry(this.cfg.day), () => { this.votes = {}; this.go('vote', this.hurry(this.cfg.vote), () => this.exile()); }));
+    this.go('dawn', this.deaths.length ? 8 : 5, () => this.over() || this.go('day', this.hurry(this.cfg.day), () => { this.votes = {}; this.go('vote', this.hurry(this.cfg.vote), () => this.exile()); }));
   }
   exile() {
     const count = {}; for (const v of Object.values(this.votes)) count[v] = (count[v] || 0) + 1;
@@ -271,6 +273,6 @@ class Game {
     });
   }
 }
-const api = { Game, ROLES, SIDES, ANIMALS, LIMITS, autoGhosts };
+const api = { Game, ROLES, SIDES, FATES, ANIMALS, LIMITS, autoGhosts };
 if (typeof module !== 'undefined') module.exports = api; else root.Mist = api;
 })(globalThis);
