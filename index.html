@@ -28,9 +28,11 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
 #app.home{grid-template-columns:minmax(0,1fr)}#app.home #jobs,#app.home #jt,#app.home #panel,#app.home #hud{display:none}
 #stage{position:relative;overflow:hidden}
 #jobs{background:#12333d;padding:10px 8px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;font-size:14px}#jobs b{margin-top:6px}#jobs button{min-height:28px;padding:1px 6px;font-size:14px;text-align:left;border:0;border-left:4px solid var(--c);box-shadow:none;background:#1b4a55}#jobs button.out{text-decoration:line-through;opacity:.5}#jobs p{margin:2px 0 6px;color:var(--soft);font-size:13px;line-height:1.4}
+#snd{position:absolute;z-index:3;right:8px;top:8px;font-size:14px}
+#willd{width:min(440px,calc(100% - 20px));background:#12333d;color:var(--ink);border:3px solid #0a1f2b;padding:16px}#willd::backdrop{background:#0a1f2bcc}#willd h2{margin:0 0 4px}#willd p{margin:0 0 10px;color:var(--soft)}#willd textarea{width:100%;height:96px;background:#0d2932;color:inherit;border:2px solid var(--line);font:16px/1.5 inherit;padding:8px;resize:none}
 #jt{position:absolute;z-index:3;right:8px;top:8px;display:none}#app.job #jobs{display:flex}
 @media(min-width:1101px){#app:not(.home){grid-template-columns:148px minmax(0,1fr) 350px}#jobs{grid-column:1;grid-row:1}#stage{grid-column:2;grid-row:1}#app.home #stage{grid-column:1}#panel{grid-column:3}}
-@media(max-width:1100px){#jt{display:block}#jobs{display:none;position:fixed;z-index:4;right:8px;top:62px;width:190px;max-height:66dvh;border:3px solid #0a1f2b}}
+@media(max-width:1100px){#jt{display:block}#app:not(.home) #snd{right:78px}#jobs{display:none;position:fixed;z-index:4;right:8px;top:62px;width:190px;max-height:66dvh;border:3px solid #0a1f2b}}
 #pick{width:min(520px,calc(100% - 20px));max-height:88dvh;overflow-y:auto;background:#12333d;color:var(--ink);border:3px solid #0a1f2b;padding:16px}#pick::backdrop{background:#0a1f2bcc}#pick h2{margin:0 0 6px;font-size:22px}#pick h3{margin:12px 0 6px;font-size:16px}#pick .chips button{border-bottom-color:var(--c)}#pick .row{margin-top:12px}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;top:12px;left:12px;display:flex;gap:10px;align-items:center;background:#0d2932d9;border-radius:16px;padding:6px 16px;pointer-events:none}
@@ -65,7 +67,7 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
 </style></head><body>
 <div id="app" class="home">
   <main id="stage"><canvas id="c" role="img" aria-label="호수 위 수상가옥 마을"></canvas>
-    <button id="jt" aria-expanded="false" aria-controls="jobs">직업</button><div id="hud"><b id="ph"></b><span id="clock"></span></div>
+    <button id="snd" aria-pressed="true">소리 켬</button><button id="jt" aria-expanded="false" aria-controls="jobs">직업</button><div id="hud"><b id="ph"></b><span id="clock"></span></div>
     <div id="banner" role="status"><strong></strong><span></span></div>
     <div id="home"><div id="card">
       <h1>물안개 마을</h1>
@@ -93,6 +95,7 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
 #guide::backdrop{background:#0a1f2bcc}#guide header{position:sticky;top:0;background:#12333d;display:flex;justify-content:space-between;align-items:center;padding:14px 0 10px}
 #guide h2,#guide h3,#guide h4{margin:0}#guide h2{font-size:24px}#guide h3{font-size:20px;margin:20px 0 4px}#guide h4{font-size:17px;margin-top:14px}#guide p{margin:3px 0}#guide .dim{color:var(--soft)}
 </style>
+<dialog id="willd" aria-labelledby="wh"><h2 id="wh">유언장</h2><p>탈락하면 모두에게 공개돼. 살아있는 동안 언제든 고칠 수 있어.</p><textarea id="wt" maxlength="100" aria-labelledby="wh" placeholder="예: 난 의사였어. 어젯밤 보리를 지켰어."></textarea><div class="row" style="margin-top:10px"><button class="main" id="ws">저장</button><button id="wc">닫기</button></div></dialog>
 <dialog id="pick" aria-labelledby="pt"><h2 id="pt"></h2><p id="pd" style="margin:0;color:var(--soft)"></p><h3>누구?</h3><div class="chips" id="pw"></div><h3>직업</h3><div class="chips" id="pr"></div><div class="row" id="pb"></div></dialog>
 <dialog id="guide" aria-labelledby="gt"><header><h2 id="gt">물안개 마을 룰북</h2><button id="shut">닫기</button></header><h3>어떤 게임이야?</h3><p>마을 사람인 척하는 악당을 찾아내는 추리 게임이야. 4~12명이 하고, 직업은 비밀로 하나씩 받아.</p>
 <h3>하루 순서</h3>
@@ -102,13 +105,13 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
 <h4>4. 낮 토론</h4><p>광장에 모여 이야기해. 모두 토론 끝내기를 누르면 바로 투표로 넘어가.</p>
 <h4>5. 투표</h4><p>가장 많이 뽑힌 한 명이 뗏목을 타고 떠나고 직업이 공개돼. 동점이거나 "아무도 안 보내기"가 가장 많으면 아무도 안 떠나.</p>
 <h3>밤에 처리되는 순서</h3><p>가두기, 물건 훔치기, 그물, 나머지 설치, 습격, 정보 확인 순서야. 그래서 갇히거나 그물에 걸리면 습격도 실패해.</p>
-<h3>낮 저격</h3><p>7명 이상이면 악당 중에 저격수가 나올 수 있어. 토론 중에 직업을 맞히면 상대가, 틀리면 저격수가 탈락해. 직업을 함부로 밝히지 마.</p><h3>특이한 주민</h3><p>홀린 주민, 거울 탐정, 그림자 주민은 한 판에 하나까지만 나와. 내 직업 카드가 진짜가 아닐 수도 있어.</p><h3>관전과 마커</h3><p>방 코드를 넣고 관전을 누르면 게임 중에도 구경할 수 있어. 예측 마커는 나한테만 보여.</p><h3>탈락하면</h3><p>모두의 직업과 밤에 움직이는 모습을 구경할 수 있고, 탈락자끼리만 채팅해. 습격당하면 아래 중 하나로 사라져. 연출만 다르고 효과는 같아.</p><p class="dim" id="fates"></p>
+<h3>낮 저격</h3><p>7명 이상이면 악당 중에 저격수가 나올 수 있어. 토론 중에 직업을 맞히면 상대가, 틀리면 저격수가 탈락해. 직업을 함부로 밝히지 마.</p><h3>특이한 주민</h3><p>홀린 주민이 있는 판에서는 내 직업 카드가 가짜일 수 있어. 셋째 날 아침에 깨어나.</p><h3>날씨</h3><p>둘째 밤부터 매일 무작위로 바뀌어. 맑은 날도 있고, 방장이 대기실에서 끌 수 있어.</p><div id="wxs"></div><h3>유언장</h3><p>살아있을 때 100자까지 적어두면 탈락하는 순간 모두에게 공개돼. 거짓말을 적어도 돼.</p><h3>관전과 마커</h3><p>방 코드를 넣고 관전을 누르면 게임 중에도 구경할 수 있어. 예측 마커는 나한테만 보여.</p><h3>게임이 끝나면</h3><p>밤 다시보기로 매일 밤 누가 어디 가서 뭘 했는지 볼 수 있어. 0.5배속부터 4배속까지 고르고, 멈추거나 원하는 날로 건너뛸 수 있어.</p><p>칭호도 나와.</p><p class="dim" id="tts"></p><h3>소리</h3><p>화면 위쪽 버튼으로 끄고 켜.</p><h3>탈락하면</h3><p>모두의 직업과 밤에 움직이는 모습을 구경할 수 있고, 탈락자끼리만 채팅해. 습격당하면 아래 중 하나로 사라져. 연출만 다르고 효과는 같아.</p><p class="dim" id="fates"></p>
 <h3>직업</h3><div id="roles"></div></dialog>
 <div id="reveal" hidden><button id="rcard"><small>내 직업은</small><canvas width="96" height="96"></canvas><strong></strong><span class="tag"></span><p></p><p class="goal"></p><small>눌러서 닫기</small></button></div>
 <script src="game.js"></script>
 <script>
 {
-const { Game, ROLES, SIDES, FATES, ANIMALS, LIMITS, autoGhosts } = Mist, $ = i => document.getElementById(i), TAU = Math.PI * 2;
+const { Game, ROLES, SIDES, FATES, WEATHER, TITLES, ANIMALS, LIMITS, autoGhosts } = Mist, $ = i => document.getElementById(i), TAU = Math.PI * 2;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COLORS = ['#ef6b5a', '#4fa8d8', '#f2b84b', '#6fbf73', '#b07cd8', '#f08fb4', '#3fb8a8', '#d98a4e', '#7f8fe0', '#c9d45c', '#e05c8a', '#9aa7ad'];
@@ -116,6 +119,28 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = x => (x = cl
 const now = () => performance.now() / 1000;
 let S = null, mode = null, send = () => {}, t0 = 0, key = '', pet = ANIMALS[Math.floor(Math.random() * 12)];
 
+/* ---------- 소리: 파일 없이 그 자리에서 합성 ---------- */
+let ac = null, out0, mute = false; try { mute = localStorage.mute === '1'; } catch {}
+function audio() {
+  if (ac) return ac.resume(); const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+  ac = new A(); out0 = ac.createGain(); out0.gain.value = mute ? 0 : .5; out0.connect(ac.destination);
+  const b = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; audio.noise = b;
+  const n = ac.createBufferSource(), f = ac.createBiquadFilter(), v = ac.createGain(), l = ac.createOscillator(), lg = ac.createGain(); n.buffer = b; n.loop = true; f.frequency.value = 320; v.gain.value = .05; l.frequency.value = .16; lg.gain.value = .03; l.connect(lg).connect(v.gain); n.connect(f).connect(v).connect(out0); n.start(); l.start(); // 잔잔한 물결
+}
+function tone(f, len, vol = .2, type = 'triangle', at = 0, to = f) { const t = ac.currentTime + at, o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(v).connect(out0); o.start(t); o.stop(t + len); }
+function hiss(f, len, vol = .3, at = 0) { const t = ac.currentTime + at, n = ac.createBufferSource(), q = ac.createBiquadFilter(), v = ac.createGain(); n.buffer = audio.noise; q.type = 'bandpass'; q.frequency.setValueAtTime(f, t); q.frequency.exponentialRampToValueAtTime(f * .4, t + len); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + len); n.connect(q).connect(v).connect(out0); n.start(t, Math.random() * 2); n.stop(t + len); }
+const SFX = {
+  hammer: () => { tone(190, .09, .22, 'square', 0, 90); hiss(2200, .05, .25); }, splash: () => { hiss(1100, .6, .7); hiss(500, .8, .4, .08); }, pop: () => { tone(700, .1, .3, 'square', 0, 120); hiss(3000, .12, .5); SFX.splash(); },
+  bell: () => { for (const i of [0, .7, 1.4]) { tone(880, 1.5, .22, 'sine', i); tone(1318, 1, .1, 'sine', i); } }, vote: () => tone(660, .18, .14, 'sine', 0, 880), night: () => { tone(330, .7, .13, 'sine'); tone(247, 1.1, .13, 'sine', .35); },
+  day: () => [392, 494, 587].forEach((f, i) => tone(f, .5, .13, 'triangle', i * .14)), raft: () => { tone(294, .6, .14, 'triangle'); tone(220, 1.2, .14, 'triangle', .4); }, win: () => [392, 494, 587, 784].forEach((f, i) => tone(f, .7, .16, 'triangle', i * .16)), lose: () => [330, 294, 247, 196].forEach((f, i) => tone(f, .8, .15, 'triangle', i * .22)),
+  thunder: () => { hiss(180, 2, 1); hiss(90, 2.6, .9, .1); }, spell: () => { tone(520, .4, .1, 'sine', 0, 1040); }, scare: () => { tone(140, .9, .25, 'sawtooth', 0, 60); hiss(600, .7, .3); }, boom: () => { hiss(900, .5, .25); },
+};
+function sfx(k) { if (ac && !mute && ac.state === 'running') SFX[k](); }
+addEventListener('pointerdown', audio, true); addEventListener('keydown', audio, true);
+function phaseSound(v) {
+  if (v.phase === 'night') { sfx('night'); if (v.weather === 'storm') sfx('thunder'); } if (v.phase === 'dawn') { if (v.bells.length) sfx('bell'); else if (!v.deaths.length) sfx('day'); }
+  if (v.phase === 'day' && !v.resumed) sfx('day'); if (v.phase === 'exile' && v.exiled !== null) sfx('raft'); if (v.phase === 'end') sfx(v.watch || v.result?.ids.includes(v.me) ? 'win' : 'lose');
+}
 /* ---------- 연결 ---------- */
 function solo(name) {
   const g = new Game('연습', (p, v) => mode === g && recv(v)); mode = g;
@@ -137,13 +162,14 @@ function listen({ code, token }) {
   send = m => fetch('api/cmd' + q, { method: 'POST', body: JSON.stringify(m) }).catch(() => {});
 }
 function recv(v) {
+  if (live) { if (v.phase === 'end') { live = v; return; } live = null; }
   const old = S; S = v; const k = v.phase + v.day;
   t0 = now() - (v.dur - v.left);
-  if (k !== key) { key = k; sel = null; fx = []; fired = {}; banner(); card(); if (v.phase !== 'day' && pk.mode === 'shot') $('pick').close(); lastNote = Math.max(0, ...seen); setTimeout(ui, 6100); }
+  if (k !== key) { key = k; sel = null; fx = []; fired = {}; banner(); card(); if (old) phaseSound(v); if (v.phase !== 'day' && pk.mode === 'shot') $('pick').close(); lastNote = Math.max(0, ...seen); setTimeout(ui, 6100); }
   loadMarks();
   for (const c of v.chat) if (!seen.has(c.id)) { seen.add(c.id); if (old && c.from !== null && c.ch !== 'me') bubble[c.from] = { text: c.text, t: now() }; }
   for (const p of v.players) if (!(p.id in born)) born[p.id] = now();
-  for (const i in v.votes) if (voteT[i]?.to !== v.votes[i]) voteT[i] = { to: v.votes[i], t: now() };
+  for (const i in v.votes) if (voteT[i]?.to !== v.votes[i]) { voteT[i] = { to: v.votes[i], t: now() }; if (v.phase === 'vote') sfx('vote'); }
   if (v.phase === 'night' || v.phase === 'lobby') voteT = {};
   $('app').classList.remove('home'); $('home').hidden = true; ui();
 }
@@ -164,7 +190,7 @@ const NAMES = { splash: '저격', lobby: '대기실', night: '밤', resolve: '�
 let bt;
 function banner() {
   const me = P(S.me), n = id => P(id)?.name;
-  const m = { night: S.day === 1 ? null : [`${S.day}일째 밤`, me.alive ? '무엇을 할지 골라줘' : '구경하는 중'], resolve: ['배들이 움직인다', ''],
+  const m = { night: S.day === 1 ? null : [`${S.day}일째 밤`, S.weather !== 'clear' ? `${WEATHER[S.weather].name}: ${WEATHER[S.weather].desc}` : me.alive ? '무엇을 할지 골라줘' : '구경하는 중'], resolve: ['배들이 움직인다', ''],
     dawn: S.deaths.length ? [`${S.deaths.map(n).join(', ')} 탈락`, S.deaths.map(i => `${FATES[P(i).fate]}. 직업은 ${ROLES[P(i).role].name}`).join(', ')] : S.bells.length ? [`${n(S.bells[0])}네 종이 울렸다`, '모두 무사해'] : ['평화로운 아침', ''],
     day: S.resumed ? null : ['토론 시간', '누가 악당일까?'], splash: S.splash && [`${n(S.splash.id)}, 풍덩!`, `${S.splash.hit ? '물풍선에 맞았어' : '저격이 빗나갔어'}. 직업은 ${ROLES[P(S.splash.id).role].name}`], vote: ['뗏목 투표', '태워 보낼 집을 골라줘'],
     exile: S.exiled === null ? ['아무도 떠나지 않았다', ''] : [`${n(S.exiled)}, 뗏목에 오르다`, ROLES[P(S.exiled).role].name], end: [S.result?.title, S.result ? '승리: ' + S.result.ids.map(n).join(', ') : ''] }[S.phase];
@@ -180,18 +206,19 @@ function targets() { // 엔진 targets()와 같은 규칙. 최종 판정은 엔�
   if (S.phase !== 'night') return [];
   const k = kind();
   if (k === 'attack') return A.filter(p => ROLES[p.role]?.side !== 'ghost').map(p => p.id);
-  return k && !(k === 'bet' && S.day > 1) ? A.filter(p => (r.self || p !== me) && !(k === 'med' && p.id === S.lastMed) && !(k === 'crate' && S.crates.includes(p.id))).map(p => p.id) : [];
+  return k ? A.filter(p => (r.self || p !== me) && !(k === 'med' && p.id === S.lastMed) && !(k === 'crate' && S.crates.includes(p.id))).map(p => p.id) : [];
 }
 function kind() { const r = ROLES[P(S.me).role]; return sel || (S.act?.kind && !['rest', 'light'].includes(S.act.kind) ? S.act.kind : r.side === 'ghost' && S.day > 1 ? 'attack' : r.kind); }
 function choose(id) { if (!S || !targets().includes(id)) return; send(S.phase === 'vote' ? { t: 'vote', to: id } : { t: 'act', kind: kind(), to: id }); }
 const ROW = { n: '인원', ghosts: '악당', solos: '중립', night: '밤 시간', day: '토론 시간', vote: '투표 시간' };
 function ui() {
   const me = P(S.me), r = ROLES[me.role], host = S.host === S.me; let h = '';
-  if (S.phase === 'lobby') {
+  if (S.replay) h = replayPanel();
+  else if (S.phase === 'lobby') {
     h = `<h2>${mode instanceof Game ? '봇이랑 하기' : '방 코드 ' + esc(S.code)}</h2><p>${S.players.length} / ${S.cfg.n}명 모였어.${S.watchers ? ` 관전 ${S.watchers}명.` : ''}${host ? '' : ' 방장이 시작하길 기다리는 중.'}</p>`;
     for (const k in ROW) { const v = S.cfg[k], st = ['night', 'day', 'vote'].includes(k) ? 5 : 1;
       h += `<div class="set"><span>${ROW[k]}</span><button data-k="${k}" data-v="${v - st}" aria-label="${ROW[k]} 줄이기" ${!host || v <= LIMITS[k][0] ? 'disabled' : ''}>-</button><b>${k === 'ghosts' && !v ? `자동 ${autoGhosts(S.cfg.n)}` : v + (st === 5 ? '초' : '명')}</b><button data-k="${k}" data-v="${v + st}" aria-label="${ROW[k]} 늘리기" ${!host || v >= LIMITS[k][1] ? 'disabled' : ''}>+</button></div>`; }
-    h += `<div class="row"><button id="bots" aria-pressed="${S.cfg.bots}" ${host ? '' : 'disabled'}>빈자리 봇 채우기 ${S.cfg.bots ? '켬' : '끔'}</button><button id="open" aria-pressed="${S.cfg.open}" ${host ? '' : 'disabled'}>관전자에게 직업 공개 ${S.cfg.open ? '켬' : '끔'}</button>${host ? '<button class="main" id="start">시작</button>' : ''}${S.watch ? '<button class="main" id="sit">참가하기</button>' : ''}</div>`;
+    h += `<div class="row"><button id="bots" aria-pressed="${S.cfg.bots}" ${host ? '' : 'disabled'}>빈자리 봇 채우기 ${S.cfg.bots ? '켬' : '끔'}</button><button id="wx" aria-pressed="${S.cfg.weather}" ${host ? '' : 'disabled'}>날씨 ${S.cfg.weather ? '켬' : '끔'}</button><button id="open" aria-pressed="${S.cfg.open}" ${host ? '' : 'disabled'}>관전자에게 직업 공개 ${S.cfg.open ? '켬' : '끔'}</button>${host ? '<button class="main" id="start">시작</button>' : ''}${S.watch ? '<button class="main" id="sit">참가하기</button>' : ''}</div>`;
   } else if (S.watch) {
     h = `<h2>관전 중</h2><p>${S.cfg.open ? '모두의 직업이 보여.' : '공개된 것만 보여.'} 채팅은 관전자끼리만 돼.</p>`;
     if (S.phase === 'end') h += S.players.map(p => `<div class="row">${esc(p.name)}<span class="tag ${ROLES[p.role].side}">${ROLES[p.role].name}</span>${S.result.ids.includes(p.id) ? '승리' : ''}</div>`).join('');
@@ -200,7 +227,7 @@ function ui() {
     if (S.phase === 'night' && me.alive) {
       const k = kind(), done = S.act;
       if (r.side === 'ghost') h += `<div class="row"><button data-kind="attack" aria-pressed="${k === 'attack'}" ${S.day < 2 ? 'disabled' : ''}>습격</button>${r.kind ? `<button data-kind="${r.kind}" aria-pressed="${k === r.kind}">${r.verb}</button>` : ''}</div>`;
-      else if (r.verb && (r.kind !== 'bet' || S.day < 2)) h += `<h3 style="margin:0">${r.verb}</h3>`;
+      else if (r.verb) h += `<h3 style="margin:0">${r.verb}</h3>`;
       for (const m of S.mates) h += `<p>${esc(P(m.id).name)}: ${m.kind === 'rest' ? '쉬는 중' : `${esc(P(m.to).name)}네 ${m.kind === 'attack' ? '습격' : ROLES[me.role].side === 'ghost' ? ROLES[P(m.id).role].verb : ''}`}</p>`;
       if (r.kind || k === 'attack') h += chips(targets(), done?.kind === k ? done.to : null);
       if (me.role === 'crate') h += `<p>놓은 상자 ${S.crates.filter(i => P(i).alive).length} / 필요 ${S.crateGoal}</p>`;
@@ -210,28 +237,28 @@ function ui() {
     if (S.phase === 'day' && me.alive) h += `<button id="ready" aria-pressed="${S.ready}">토론 끝내기 (${S.players.filter(p => p.alive && !p.bot && p.done).length}/${S.players.filter(p => p.alive && !p.bot && p.on).length})</button>`;
     if (S.phase === 'vote' && me.alive) h += chips(targets(), S.votes[S.me]) + `<button data-skip aria-pressed="${S.votes[S.me] === -1}">아무도 안 보내기</button>`;
     if (S.absent) h += `<p><span class="tag ghost">악당만 아는 정보</span> 이번 판에 <b>${ROLES[S.absent].name}</b>은(는) 없어. 이 직업인 척하면 안전해.</p>`;
-    if (me.role === 'bet' && S.bond !== null) h += `<p>내기 상대: <b>${esc(P(S.bond).name)}</b></p>`;
     if (S.phase !== 'end') h += `<p><b>이기는 법</b> ${SIDES[r.side].goal}</p><p><b>자세히</b> ${r.how}</p>${SIDES[r.side].more ? `<p><b>습격</b> ${SIDES[r.side].more}</p>` : ''}<p><b>팁</b> ${r.tip}</p>`;
     if (S.phase === 'end') h += `<div>${S.players.map(p => `<div class="row"><span style="color:${COLORS[p.seat]}">${esc(p.name)}</span><span class="tag ${ROLES[p.role].side}">${ROLES[p.role].name}</span>${S.result.ids.includes(p.id) ? '승리' : ''}</div>`).join('')}</div>${host ? '<button class="main" id="again">대기실로</button>' : '<p>방장이 다시 열길 기다리는 중.</p>'}`;
   }
-  h += `<div class="row"><button id="book">룰북</button>${S.phase === 'lobby' ? '' : '<button id="mk">예측 마커</button>'}</div>`; jobs();
+  h += `<div class="row"><button id="book">룰북</button>${S.phase === 'lobby' || S.phase === 'end' || S.replay ? '' : '<button id="mk">예측 마커</button>'}${me.alive && S.phase !== 'lobby' && S.phase !== 'end' && !S.replay ? `<button id="wl">유언장${S.will ? ' (적음)' : ''}</button>` : ''}</div>`; jobs();
+  if (S.phase === 'end' && !S.replay) h = `<div>${S.result.titles.map(t => `<div class="row"><span class="tag solo">${t.title}</span>${esc(P(t.id)?.name || '')} <span style="color:var(--soft)">${t.why}</span></div>`).join('')}</div>${S.history.length ? '<button id="re" class="main">밤 다시보기</button>' : ''}` + h;
   if (h !== ui.h) { // 바뀔 때만 다시 그려서 초점과 스크롤을 지킨다
-    const f = document.activeElement, id = $('top').contains(f) && (f.id ? '#' + f.id : [...f.attributes].filter(a => /^data-(to|k|kind|skip)$/.test(a.name)).map(a => `[${a.name}="${a.value}"]`).join('')), up = f?.getAttribute?.('aria-label'), y = $('top').scrollTop;
-    $('top').innerHTML = ui.h = h; $('top').scrollTop = y;
+    const f = document.activeElement, id = $('top').contains(f) && (f.id ? '#' + f.id : [...f.attributes].filter(a => /^data-(to|k|kind|skip|n|sp)$/.test(a.name)).map(a => `[${a.name}="${a.value}"]`).join('')), up = f?.getAttribute?.('aria-label'), y = $('top').scrollTop;
+    $('top').innerHTML = ui.h = h; const at = S.phase + S.day + !!S.replay; $('top').scrollTop = at === ui.at ? y : 0; ui.at = at; // 단계가 바뀌면 맨 위부터
     if (id) [...$('top').querySelectorAll(id)].find(e => e.getAttribute('aria-label') === up)?.focus();
   }
   const ch = $('chat'), low = ch.scrollHeight - ch.scrollTop - ch.clientHeight < 40;
   ch.innerHTML = S.chat.filter(c => c.ch !== 'me' || S.phase !== 'resolve' || c.id <= lastNote || now() - t0 > 6).map(c => `<div class="${c.ch}">${c.from !== null ? `<b style="color:${COLORS[P(c.from)?.seat] || '#fff'}">${esc(P(c.from)?.name || '떠난 주민')}</b>${{ ghost: ' (악당끼리)', dead: ' (탈락자)' }[c.ch] || ''} ` : ''}${esc(c.text)}</div>`).join('');
   if (low) ch.scrollTop = 1e6;
   const quiet = !S.watch && me.alive && (S.phase === 'night' || S.phase === 'resolve') && r.side !== 'ghost';
-  $('msg').disabled = quiet; $('msg').placeholder = quiet ? '밤에는 말할 수 없어' : S.watch ? '관전자끼리 채팅' : !me.alive && S.phase !== 'end' ? '탈락자끼리 채팅' : '채팅';
-  $('ph').textContent = NAMES[S.phase] + (S.day ? ` ${S.day}일째` : '');
+  $('msg').disabled = quiet || !!S.replay; $('msg').placeholder = quiet ? '밤에는 말할 수 없어' : S.watch ? '관전자끼리 채팅' : !me.alive && S.phase !== 'end' ? '탈락자끼리 채팅' : '채팅';
+  $('ph').textContent = (S.replay ? '다시보기 · ' : '') + NAMES[S.phase] + (S.day ? ` ${S.day}일째` : '') + (['night', 'resolve'].includes(S.phase) && S.weather !== 'clear' ? ` · ${WEATHER[S.weather].name}` : '');
 }
 $('top').onclick = e => {
   const b = e.target.closest('button'), d = b?.dataset; if (!b) return;
-  if (d.k) send({ t: 'cfg', k: d.k, v: +d.v }); else if (d.to) choose(+d.to); else if (d.kind) { sel = d.kind; ui(); }
+  if (d.n) replay(+d.n); else if (d.sp) { rp.speed = +d.sp; ui(); } else if (d.k) send({ t: 'cfg', k: d.k, v: +d.v }); else if (d.to) choose(+d.to); else if (d.kind) { sel = d.kind; ui(); }
   else if ('skip' in d) send({ t: 'vote', to: -1 });
-  else ({ book: () => $('guide').showModal(), mk: () => pickOpen('mark'), shot: () => pickOpen('shot'), open: () => send({ t: 'cfg', k: 'open', v: !S.cfg.open }), sit: () => send({ t: 'sit', animal: pet }), bots: () => send({ t: 'cfg', k: 'bots', v: !S.cfg.bots }), start: () => send({ t: 'start' }), again: () => send({ t: 'again' }), ready: () => send({ t: 'ready' }), rest: () => send({ t: 'act', kind: 'rest' }), light: () => send({ t: 'act', kind: 'light' }) })[b.id]?.();
+  else ({ re: () => replay(0), rexit: replayEnd, rplay: () => { if (!rp.on && !live.history[rp.i + 1] && rp.T >= S.dur) return replay(0); rp.on = !rp.on; ui(); }, wx: () => send({ t: 'cfg', k: 'weather', v: !S.cfg.weather }), wl: () => { $('wt').value = S.will; $('willd').showModal(); }, book: () => $('guide').showModal(), mk: () => pickOpen('mark'), shot: () => pickOpen('shot'), open: () => send({ t: 'cfg', k: 'open', v: !S.cfg.open }), sit: () => send({ t: 'sit', animal: pet }), bots: () => send({ t: 'cfg', k: 'bots', v: !S.cfg.bots }), start: () => send({ t: 'start' }), again: () => send({ t: 'again' }), ready: () => send({ t: 'ready' }), rest: () => send({ t: 'act', kind: 'rest' }), light: () => send({ t: 'act', kind: 'light' }) })[b.id]?.();
 };
 $('fates').textContent = Object.values(FATES).join(' / ');
 const hideCard = () => { $('reveal').hidden = true; }; $('reveal').onclick = hideCard;
@@ -267,8 +294,32 @@ $('pick').onclick = e => {
   if (d.w) pk.who = +d.w; else if (d.r) pk.mode === 'shot' ? pk.role = d.r : flip('role', d.r); else if (d.tone) flip('tone', d.tone);
   pickDraw(); $('pick').querySelectorAll('button')[at]?.focus();
 };
+$('ws').onclick = () => { send({ t: 'will', text: $('wt').value }); $('willd').close(); }; $('wc').onclick = () => $('willd').close();
+const sndUi = () => { $('snd').textContent = mute ? '소리 끔' : '소리 켬'; $('snd').setAttribute('aria-pressed', !mute); }; sndUi();
+$('snd').onclick = () => { mute = !mute; try { localStorage.mute = mute ? '1' : '0'; } catch {} if (out0) out0.gain.value = mute ? 0 : .5; sndUi(); };
+$('wxs').innerHTML = Object.values(WEATHER).filter(w => w.desc).map(w => `<p><b>${w.name}:</b> ${w.desc}</p>`).join(''); $('tts').textContent = Object.values(TITLES).map(([t, w]) => `${t}`).join(' / ');
 $('say').onsubmit = e => { e.preventDefault(); if ($('msg').value.trim()) send({ t: 'chat', text: $('msg').value }); $('msg').value = ''; };
 
+/* ---------- 밤 다시보기 ---------- */
+let live = null, rp = null; const LEN = { resolve: 9.5, dawn: 5, exile: 8 };
+const VERB = { attack: '습격', light: '불 붙이기', ...Object.fromEntries(Object.values(ROLES).filter(r => r.kind).map(r => [r.kind, r.verb])) }, OUT = { roped: '갇혀서 못 나감', netted: '그물에 걸림', stolen: '도둑맞음' };
+function replay(i, speed = rp?.speed || 1, seg = 0) {
+  live ??= S; const h = live.history[i], segs = ['resolve', ...(h.deaths.length || h.bells.length ? ['dawn'] : []), ...(h.exiled !== null ? ['exile'] : [])];
+  if (!segs[seg]) { if (live.history[i + 1]) return replay(i + 1, speed); rp.on = false; return ui(); }
+  rp = { i, seg, speed, T: 0, on: true }; fired = {}; fx = []; voteT = {}; const phase = segs[seg], fallen = phase === 'exile' ? h.deaths : [];
+  S = { ...live, replay: true, phase, day: h.day, weather: h.weather, dur: LEN[phase], trips: phase === 'resolve' ? h.trips : [], crates: h.crates, deaths: h.deaths, bells: h.bells, exiled: h.exiled, votes: {}, chat: live.chat,
+    players: live.players.map(p => ({ ...p, wet: phase !== 'resolve' && h.trips.some(t => t.who === p.id && t.out === 'netted'), fate: phase === 'dawn' ? h.fates[p.id] : null, alive: h.alive.includes(p.id) && !(phase === 'dawn' && h.deaths.includes(p.id)) && !fallen.includes(p.id) && !(phase === 'exile' && h.exiled === p.id) })) };
+  if (phase === 'dawn' && h.bells.length) sfx('bell'); if (phase === 'exile') sfx('raft');
+  $('banner').classList.remove('on'); ui();
+}
+function replayEnd() { S = live; live = rp = null; fired = {}; fx = []; t0 = now(); banner(); ui(); }
+function replayPanel() {
+  const h = live.history[rp.i], n = id => esc(P(id)?.name || '떠난 주민');
+  return `<h2>밤 다시보기</h2><div class="row">${live.history.map((x, i) => `<button data-n="${i}" aria-pressed="${i === rp.i}">${x.day}일째</button>`).join('')}</div>
+  <div class="row"><button id="rplay" class="main">${rp.on ? '멈춤' : '재생'}</button>${[.5, 1, 2, 4].map(v => `<button data-sp="${v}" aria-label="${v}배속" aria-pressed="${rp.speed === v}">${v}x</button>`).join('')}<button id="rexit">나가기</button></div>
+  <p>날씨: ${WEATHER[h.weather].name}</p>${h.trips.map(t => `<p><b style="color:var(--ink)">${n(t.who)}</b> (${ROLES[P(t.who).role].name}) ${t.who === t.to ? '' : `→ ${n(t.to)}네 `}${VERB[t.kind]}${OUT[t.out] ? `, ${OUT[t.out]}` : t.fake ? ', 홀려서 효과 없음' : t.kind === 'attack' && h.saved.includes(t.to) ? ', 의사가 막음' : ''}</p>`).join('') || '<p>아무도 움직이지 않았어.</p>'}
+  <p>${h.deaths.length ? `탈락: ${h.deaths.map(n).join(', ')}` : '모두 무사했어.'}${h.exiled !== null ? ` · 뗏목: ${n(h.exiled)}` : ''}</p>`;
+}
 /* ---------- 그림 도구 ---------- */
 const cv = $('c'), out = cv.getContext('2d'), low = document.createElement('canvas'), lo = low.getContext('2d', { willReadFrequently: true });
 let g = lo, PX = 3, W = 0, H = 0, D = 1, N = 1; // N: 밤 정도 0~1
@@ -368,10 +419,10 @@ function spark(x, y, n, colors, v = 90, life = .9) { for (let i = 0; i < n; i++)
 function once(id, f) { if (!fired[id]) { fired[id] = 1; f(); } }
 function install(k, h, u, t, blue) { // u: 설치 진행도 0~1
   if (u <= 0) return; const [ox, oy] = POS[k], x = h.x + ox * h.s, y = h.y + oy * h.s, s = h.s, hammer = ['lens', 'net', 'bell', 'crate', 'med'].includes(k);
-  if (!hammer) { const p = k === 'fog' ? ease(u * 1.6) : back(u * 2.5); g.save(); if (k === 'fog') g.globalAlpha = p; at(x, y, () => ITEM[k](t, blue), s * Math.max(.01, p)); g.restore(); if (u > .3 && k !== 'fog') once('i' + h.id + k, () => spark(x, y - 10 * s, 14, blue ? ['#7fc4ff', '#ffffff'] : ['#ffd45e', '#ffffff'], 70 * s)); return; }
+  if (!hammer) { const p = k === 'fog' ? ease(u * 1.6) : back(u * 2.5); g.save(); if (k === 'fog') g.globalAlpha = p; at(x, y, () => ITEM[k](t, blue), s * Math.max(.01, p)); g.restore(); if (u > .3 && k !== 'fog') once('i' + h.id + k, () => sfx('spell') || spark(x, y - 10 * s, 14, blue ? ['#7fc4ff', '#ffffff'] : ['#ffd45e', '#ffffff'], 70 * s)); return; }
   const fall = cl(u / .22), bounce = fall < 1 ? 1 - fall * fall : 0, hit = (u - .28) / .5, n = Math.floor(hit * 4), q = hit > 0 && hit < 1 ? hit * 4 % 1 : 1, sq = q < .25 ? 1 - .22 * (1 - q / .25) : 1;
   g.save(); g.translate(x, y - bounce * 110 * s); g.scale(s * (2 - sq), s * sq); ITEM[k](t); g.restore();
-  if (hit > 0 && hit < 1) { once('h' + h.id + k + n, () => spark(x, y - 14 * s, 8, ['#ffd45e', '#fff6d8'], 80 * s, .5)); const a = q < .2 ? .2 - q : -1.2 * Math.sin((q - .2) / .8 * Math.PI); at(x + 34 * s, y - 14 * s, () => { rr(-32, -3, 34, 5, 2, sh('#a5743f')); rr(-40, -11, 13, 21, 3, sh('#8b98a5')); rr(-40, -11, 4, 21, 2, sh('#c3ced8')); }, s, -a * -1); }
+  if (hit > 0 && hit < 1) { once('h' + h.id + k + n, () => sfx('hammer') || spark(x, y - 14 * s, 8, ['#ffd45e', '#fff6d8'], 80 * s, .5)); const a = q < .2 ? .2 - q : -1.2 * Math.sin((q - .2) / .8 * Math.PI); at(x + 34 * s, y - 14 * s, () => { rr(-32, -3, 34, 5, 2, sh('#a5743f')); rr(-40, -11, 13, 21, 3, sh('#8b98a5')); rr(-40, -11, 4, 21, 2, sh('#c3ced8')); }, s, -a * -1); }
   if (u > .82) once('d' + h.id + k, () => spark(x, y - 16 * s, 20, ['#9be8c8', '#ffffff', '#ffd45e'], 110 * s));
 }
 
@@ -467,18 +518,18 @@ function trip(tr, h, T, t, L) { // 왕복 이동. L: y순으로 그릴 목록
   if (tr.kind === 'attack') {
     L.push([landed ? b.y + 2 : y, () => {
       if (!landed) { if (!netted || T < 2.8) { for (let i = 0; i < 4; i++) { el(x, y, (14 + i * 11 + t * 20 % 11) * a.s, (4 + i * 3) * a.s); line(`rgba(150,230,255,${.6 - i * .14})`, 1.6); } phantom(x, y + 8 * a.s, a.s * .6, t, .8); } }
-      else { phantom(b.x + (10 + Math.sin(t * 30) * 2) * b.s, b.y - 14 * b.s, b.s * back((T - 2.8) * 1.6), t); if (T > 4) once('k' + tr.who, () => spark(b.x, b.y - 50 * b.s, 30, ['#7fe3ff', '#ffffff', '#2f8f6c'], 150 * b.s)); }
+      else { phantom(b.x + (10 + Math.sin(t * 30) * 2) * b.s, b.y - 14 * b.s, b.s * back((T - 2.8) * 1.6), t); if (T > 4) once('k' + tr.who, () => sfx('scare') || spark(b.x, b.y - 50 * b.s, 30, ['#7fe3ff', '#ffffff', '#2f8f6c'], 150 * b.s)); }
     }]);
   } else if (tr.kind === 'boat') L.push([b.y + 3, () => { const v = S.trips.find(q => q.who === tr.to && q.to !== q.who), k = ease(T / 1.8), d = v && h(v.to), m = d ? ease((T - 2) / 3) : 0, X = ax + (bx - ax) * k, Y = ay + (by - ay) * k; at(d ? X + (d.x + 80 * d.s - X) * m : X, d ? Y + (d.y + 16 * d.s - Y) * m : Y, () => { glow(0, -8, 40, '#fff2c0', .8); ITEM.boat(t); }, a.s * 1.2); }]);
   else {
     L.push([Math.max(y, b.y) * (landed ? 0 : 1) + (landed ? b.y - .5 : 0), () => { skiff(x, y, a.s, left, t, COLORS[p.seat]); if (!landed && !(netted && T > 2.8 && T < 6)) { animal(p.animal, x - 4 * a.s, y - 3 * a.s, a.s * .85, COLORS[p.seat], { t, flip: left, wet: netted && T > 6 }); at(x - 16 * a.s * (left ? -1 : 1), y - 16 * a.s, () => seg(0, 0, -16 * (left ? -1 : 1), 24, sh('#d9b07c'), 3), a.s, Math.sin(t * 5) * .4); } }]);
     if (landed) L.push([b.y + 2, () => { if (tr.kind !== '?') install(tr.kind, b, act, t, tr.blue); const jump = Math.abs(Math.sin(cl((T - 2.8) * 2.5) * Math.PI)) * 24; animal(p.animal, b.x + (tr.to === S.me ? 14 : 64) * b.s, b.y - (18 + jump) * b.s, b.s * .95, COLORS[p.seat], { t, flip: 1, work: act > 0 && act < .85 && tr.kind !== '?' }); }]);
   }
-  if (netted && T > 2.8 && T < 6) L.push([b.y + 5, () => { once('n' + tr.who, () => spark(b.x + 92 * b.s, b.y, 34, ['#bff0ff', '#ffffff'], 170 * b.s)); const j = Math.sin(t * 18) * 3; if (tr.kind === 'attack') phantom(b.x + 92 * b.s + j, b.y + 10 * b.s, b.s * .7, t); else animal(p.animal, b.x + 92 * b.s + j, b.y + 10 * b.s, b.s * .85, COLORS[p.seat], { t, wet: 1 }); at(b.x + 92 * b.s + j, b.y - 12 * b.s, () => ITEM.net(t), b.s * 1.25); }]);
+  if (netted && T > 2.8 && T < 6) L.push([b.y + 5, () => { once('n' + tr.who, () => sfx('splash') || spark(b.x + 92 * b.s, b.y, 34, ['#bff0ff', '#ffffff'], 170 * b.s)); const j = Math.sin(t * 18) * 3; if (tr.kind === 'attack') phantom(b.x + 92 * b.s + j, b.y + 10 * b.s, b.s * .7, t); else animal(p.animal, b.x + 92 * b.s + j, b.y + 10 * b.s, b.s * .85, COLORS[p.seat], { t, wet: 1 }); at(b.x + 92 * b.s + j, b.y - 12 * b.s, () => ITEM.net(t), b.s * 1.25); }]);
 }
 function label(p, h) {
   const f = Math.max(13, 15 * h.s) / Math.max(1, cam.z * .8), y = h.y + 26 * h.s, me = p.id === S.me; g.font = `${f}px Galmuri11,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const r = p.role && (!p.alive || S.phase === 'end' || (P(S.me).alive ? me || ROLES[p.role].side === 'ghost' : true)) ? ' · ' + ROLES[p.role].name : '', s = p.name + (h.s > .5 || !p.alive || me ? r : ''), w = g.measureText(s).width + 16;
+  const r = p.role && (!p.alive || S.replay || S.phase === 'end' || (P(S.me).alive ? me || ROLES[p.role].side === 'ghost' : true)) ? ' · ' + ROLES[p.role].name : '', s = p.name + (h.s > .5 || !p.alive || me ? r : ''), w = g.measureText(s).width + 16;
   rr(h.x - w / 2, y - f * .72, w, f * 1.44, 0, me ? '#ffcf6b' : '#0d2932d9'); g.fillStyle = me ? '#40290a' : p.alive ? '#eefaf4' : '#93a5ab'; g.fillText(s, h.x, y + 1);
   const m = p.alive && S.phase !== 'end' && marks[p.id]; if (m && (m.role || m.tone)) { const q = [m.role && ROLES[m.role].name + '?', m.tone && TONES[m.tone][0]].filter(Boolean).join(' · '), v = g.measureText(q).width + 14, Y = y - f * 1.6; rr(h.x - v / 2, Y - f * .72, v, f * 1.44, 0, m.tone ? TONES[m.tone][1] : SC[ROLES[m.role].side]); g.fillStyle = '#12333d'; g.fillText(q, h.x, Y + 1); }
 }
@@ -492,11 +543,12 @@ let drawn = 0;
 function frame() {
   requestAnimationFrame(frame); if (now() - drawn < .038) return; drawn = now(); g = lo; // 24fps로 끊어 그린다
   const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (r.width !== W || r.height !== H || d !== D) { W = r.width; H = r.height; D = d; const c = Math.round((W > 600 ? 3 : 2) * D); PX = c / D; cv.width = Math.round(W * D); cv.height = Math.round(H * D); low.width = Math.ceil(cv.width / c); low.height = Math.ceil(cv.height / c); } if (!W || !H) return;
-  const t = now(), T = t - t0, ph = S?.phase, dark = !S ? 1 : { lobby: .55, night: 1, resolve: 1, dawn: 1 - ease(T / 5), end: S.result?.look === 'village' ? 0 : 1 }[ph] ?? 0; N += (dark - N) * (calm ? 1 : .04); if (Math.abs(N - dark) < .005) N = dark;
+  const t = now(); if (rp?.on) { rp.T += Math.min(.2, t - (frame.last ?? t)) * rp.speed; if (rp.T > S.dur) replay(rp.i, rp.speed, rp.seg + 1); } frame.last = t;
+  const T = rp ? rp.T : t - t0, ph = S?.phase, dark = !S ? 1 : { lobby: .55, night: 1, resolve: 1, dawn: 1 - ease(T / 5), end: S.result?.look === 'village' ? 0 : 1 }[ph] ?? 0; N += (dark - N) * (calm ? 1 : .04); if (Math.abs(N - dark) < .005) N = dark;
   const ps = S ? S.players : ANIMALS.slice(0, 7).map((animal, i) => ({ id: i, seat: i, animal, name: '', alive: true })), slots = ph === 'lobby' ? S.cfg.n : ps.length;
   homes = layout(slots); const h = id => { const i = ps.findIndex(p => p.id === id); return i < 0 ? null : Object.assign(homes[i], { id }); };
   // 카메라
-  let f = null, z = 1; if (S && !calm) { const mine = P(S.me).alive && S.trips?.find(x => x.who === S.me);
+  let f = null, z = 1; if (S && !calm) { const mine = !S.replay && P(S.me).alive && S.trips?.find(x => x.who === S.me);
     if (ph === 'resolve' && mine && T > .6 && T < 7.6) { f = h(T < 2 ? mine.who : mine.to); z = 1.55; } if (ph === 'dawn' && S.deaths.length && T < 6.6) { f = h(S.deaths[0]); z = 1.5; } if (ph === 'exile' && S.exiled !== null && T < 4.2) { f = { x: plaza.x, y: plaza.y + 40 * hs, s: hs }; z = 1.35; } }
   const tx = f ? f.x - W / 2 : 0, ty = f ? f.y - 50 * f.s - H / 2 : 0; cam.x += (tx - cam.x) * .05; cam.y += (ty - cam.y) * .05; cam.z += (z - cam.z) * .05;
   const view = (c, k) => { const q = v => Math.round(v / PX) * PX; c.setTransform(k, 0, 0, k, 0, 0); c.translate(q(W / 2 - (W / 2 + cam.x) * cam.z), q(H / 2 - (H / 2 + cam.y) * cam.z)); c.scale(cam.z, cam.z); };
@@ -529,15 +581,19 @@ function frame() {
   if (ph === 'resolve') for (const x of S.trips) trip(x, h, T, t, L);
   L.sort((a, b) => a[0] - b[0]).forEach(x => x[1]());
   if (ph === 'vote' || ph === 'exile') { const n = {}; for (const i in S.votes) { const to = S.votes[i], a = h(+i), b = h(to), v = P(+i); if (!a || !v) continue; const k = n[to] = (n[to] ?? -1) + 1, u = ease((t - voteT[i].t) / 1.1); const bx = b ? b.x + (k - 2.5) * 17 * b.s : a.x, by = b ? b.y - 158 * b.s : a.y - 150 * a.s, fade = b ? 1 : 1 - u, x = a.x + (bx - a.x) * u, y = a.y - 90 * a.s + (by - a.y + 90 * a.s) * u - Math.sin(u * Math.PI) * 60 * a.s + Math.sin(t * 2 + k) * 2; g.globalAlpha = fade; at(x, y, () => { glow(0, 0, 34, '#ffb066', .6); rr(-8, -11, 16, 20, 5, COLORS[v.seat]); rr(-5, -8, 10, 14, 4, '#fff3dc'); rr(-5, 8, 10, 3, 1, '#6b3a2a'); }, a.s); g.globalAlpha = 1; } }
-  if (ph === 'end' && !calm) { const fest = S.result.look === 'festival'; if (S.result.look !== 'ghost' && Math.random() < (fest ? .09 : .025)) spark(Math.random() * W, H * (.06 + Math.random() * .4), fest ? 60 : 26, [['#ff6b6b', '#ffd45e'], ['#6bc8ff', '#ffffff'], ['#9be8c8', '#f08fb4']][Math.random() * 3 | 0], 190, 1.6); if (S.result.look === 'ghost') for (let i = 0; i < 4; i++) phantom(W * (.14 + i * .24), H * .97 + Math.sin(t + i) * 8, 1.1 * hs + .3, t + i, .85); }
+  if (ph === 'end' && !calm) { const fest = S.result.look === 'festival'; if (S.result.look !== 'ghost' && Math.random() < (fest ? .09 : .025)) sfx('boom') || spark(Math.random() * W, H * (.06 + Math.random() * .4), fest ? 60 : 26, [['#ff6b6b', '#ffd45e'], ['#6bc8ff', '#ffffff'], ['#9be8c8', '#f08fb4']][Math.random() * 3 | 0], 190, 1.6); if (S.result.look === 'ghost') for (let i = 0; i < 4; i++) phantom(W * (.14 + i * .24), H * .97 + Math.sin(t + i) * 8, 1.1 * hs + .3, t + i, .85); }
   fx = fx.filter(p => t - p.t < p.life); for (const p of fx) { const a = t - p.t, k = a / p.life; g.globalAlpha = 1 - k; el(p.x + p.vx * a, p.y + p.vy * a + 90 * a * a, p.r * (1 - k * .5), p.r * (1 - k * .5), p.c); } g.globalAlpha = 1;
-  mist(t); snap(); g = out; out.setTransform(1, 0, 0, 1, 0, 0); out.imageSmoothingEnabled = false; out.drawImage(low, 0, 0, low.width * PX * D, low.height * PX * D); view(out, D); // 글자만 원래 해상도
+  mist(t); const wx = ['night', 'resolve'].includes(ph) ? S.weather : 'clear';
+  if (wx === 'fog') { for (let i = 1; i < 5; i++) mist(t * 1.4 + i * 97); g.globalAlpha = .16; g.fillStyle = '#cfe0ea'; g.fillRect(-W, -H, W * 3, H * 3); g.globalAlpha = 1; }
+  if (wx === 'moon') { glow(W * .76, H * .1, W * .5, '#fff0b0', .55); el(W * .76, H * .1, H * .085, H * .085, '#fff6d8'); }
+  if (wx === 'storm') { g.globalAlpha = .55; for (let i = 0; i < 110; i++) { const y = ((i * 97.3 + (calm ? 0 : t * 620)) % (H + 60)) - 30, x = ((i * 173.1 + W * 2 - y * .3) % (W + 60)) - 30; seg(x, y, x - 5, y + 17, '#bfe0f5', 1); } g.globalAlpha = !calm && t % 7 < .1 ? .3 : 0; g.fillStyle = '#ffffff'; g.fillRect(-W, -H, W * 3, H * 3); g.globalAlpha = 1; } // 번개는 7초에 한 번만
+  snap(); g = out; out.setTransform(1, 0, 0, 1, 0, 0); out.imageSmoothingEnabled = false; out.drawImage(low, 0, 0, low.width * PX * D, low.height * PX * D); view(out, D); // 글자만 원래 해상도
   if (S) ps.forEach((p, i) => label(p, homes[i])); if (S && ph !== 'night' && ph !== 'resolve') ps.forEach((p, i) => p.alive && speech(p, homes[i], spot(i, T)));
   if (S) $('clock').textContent = S.dur ? Math.max(0, Math.ceil(S.dur - T)) : '';
 }
 function fate(p, q, T, t) { // 습격당한 주민이 사라지는 다섯 가지 연출. x, y는 앞마당 자리
   const s = q.s, { x, y } = PORCH(q), u = cl((T - 1.4) / 3.6), e = ease(u), c = COLORS[p.seat], me = (X, Y, k = s, o = {}) => k > .06 && animal(p.animal, X, Y, k, c, { t, ...o }), fade = 1 - cl((u - .8) / .2);
-  const drops = (X, Y, n = 26) => spark(X, Y, n, ['#bff0ff', '#ffffff', '#7fc4ff'], 150 * s);
+  const drops = (X, Y, n = 26) => sfx('splash') || spark(X, Y, n, ['#bff0ff', '#ffffff', '#7fc4ff'], 150 * s);
   if (u <= 0) return me(x + Math.sin(t * 30) * 1.5 * s, y); // 덜덜 떠는 예고
   if (u >= 1) return;
   g.save(); g.globalAlpha = fade;
@@ -563,7 +619,7 @@ function splash(p, o, s, T, t) { // 물풍선이 날아와 터지고 주민이 �
   const u = cl(T / 1.3), hit = u >= 1, k = cl((T - 1.3) / 2.2), X = o.x + (plaza.x + plaza.rx + 70 * s - o.x) * ease(k), Y = o.y - Math.sin(k * Math.PI) * 90 * s + ease(k) * 34 * s;
   if (k < 1) animal(p.animal, X, Y, s, COLORS[p.seat], { t, wet: hit, flip: hit && t * 8 % 2 < 1 });
   if (!hit) { const x = o.x - 260 * s * (1 - u), y = o.y - 34 * s - Math.sin(u * Math.PI) * 130 * s; el(x, y, 17 * s, 20 * s, '#ff7f9f'); el(x - 6 * s, y - 7 * s, 4 * s, 5 * s, '#ffffff'); poly([[x - 4 * s, y + 24 * s], [x, y + 18 * s], [x + 4 * s, y + 24 * s]], '#ff7f9f'); }
-  else once('pop', () => spark(o.x, o.y - 34 * s, 46, ['#bff0ff', '#ffffff', '#ff7f9f'], 190 * s));
+  else once('pop', () => sfx('pop') || spark(o.x, o.y - 34 * s, 46, ['#bff0ff', '#ffffff', '#ff7f9f'], 190 * s));
   if (k >= 1) once('sink', () => spark(X, Y, 40, ['#bff0ff', '#ffffff'], 170 * s));
 }
 function raft(p, o, s, T, t) {
