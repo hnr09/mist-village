@@ -105,7 +105,7 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
 <h4>4. 낮 토론</h4><p>광장에 모여 이야기해. 모두 토론 끝내기를 누르면 바로 투표로 넘어가.</p>
 <h4>5. 투표</h4><p>가장 많이 뽑힌 한 명이 뗏목을 타고 떠나고 직업이 공개돼. 동점이거나 "아무도 안 보내기"가 가장 많으면 아무도 안 떠나.</p>
 <h3>밤에 처리되는 순서</h3><p>가두기, 물건 훔치기, 그물, 나머지 설치, 습격, 정보 확인 순서야. 그래서 갇히거나 그물에 걸리면 습격도 실패해.</p>
-<h3>낮 저격</h3><p>8명 이상이면 악당 중에 저격수가 나올 수 있어. 토론 중에 직업을 맞히면 상대가, 틀리면 저격수가 탈락해. 직업을 함부로 밝히지 마.</p><h3>특이한 주민</h3><p>홀린 주민이 있는 판에서는 내 직업 카드가 가짜일 수 있어. 셋째 날 아침에 깨어나.</p><h3>날씨</h3><p>둘째 밤부터 매일 무작위로 바뀌어. 맑은 날도 있고, 방장이 대기실에서 끌 수 있어.</p><div id="wxs"></div><h3>탈락자 공개</h3><p>방장이 대기실에서 골라. 직업 공개, 마을·악당·중립 중 어느 편인지만 공개, 완전 비공개가 있어. 비공개일수록 악당이 유리해.</p><h3>유언장</h3><p>채팅 옆 버튼으로 대기실이든 밤이든 살아있으면 언제나 쓸 수 있어. 100자까지 적어두면 탈락하는 순간 모두에게 공개돼. 거짓말을 적어도 돼.</p><h3>관전과 마커</h3><p>방 코드를 넣고 관전을 누르면 게임 중에도 구경할 수 있어. 예측 마커는 나한테만 보여.</p><h3>게임이 끝나면</h3><p>밤 다시보기로 매일 밤 누가 어디 가서 뭘 했는지 볼 수 있어. 0.5배속부터 4배속까지 고르고, 멈추거나 원하는 날로 건너뛸 수 있어.</p><p>칭호도 나와.</p><p class="dim" id="tts"></p><h3>소리</h3><p>화면 위쪽 버튼으로 끄고 켜.</p><h3>탈락하면</h3><p>모두의 직업과 밤에 움직이는 모습을 구경할 수 있고, 탈락자끼리만 채팅해. 습격당하면 아래 중 하나로 사라져. 연출만 다르고 효과는 같아.</p><p class="dim" id="fates"></p>
+<h3>낮 저격</h3><p>8명 이상이면 악당 중에 저격수가 나올 수 있어. 토론 중에 직업을 맞히면 상대가, 틀리면 저격수가 탈락해. 직업을 함부로 밝히지 마.</p><h3>특이한 주민</h3><p>홀린 주민이 있는 판에서는 내 직업 카드가 가짜일 수 있어. 셋째 날 아침에 깨어나.</p><h3>인원 비율</h3><p>중립은 5명 이하면 안 나오고, 8명까지는 최대 1명, 9명부터 2명까지 나와. 나머지는 전부 마을 편이야.</p><h3>날씨</h3><p>둘째 밤부터 매일 무작위로 바뀌어. 맑은 날도 있고, 방장이 대기실에서 끌 수 있어.</p><div id="wxs"></div><h3>탈락자 공개</h3><p>방장이 대기실에서 골라. 직업 공개, 마을·악당·중립 중 어느 편인지만 공개, 완전 비공개가 있어. 비공개일수록 악당이 유리해.</p><h3>유언장</h3><p>채팅 옆 버튼으로 대기실이든 밤이든 살아있으면 언제나 쓸 수 있어. 100자까지 적어두면 탈락하는 순간 모두에게 공개돼. 거짓말을 적어도 돼.</p><h3>관전과 마커</h3><p>방 코드를 넣고 관전을 누르면 게임 중에도 구경할 수 있어. 예측 마커는 나한테만 보여.</p><h3>게임이 끝나면</h3><p>밤 다시보기로 매일 밤 누가 어디 가서 뭘 했는지 볼 수 있어. 0.5배속부터 4배속까지 고르고, 멈추거나 원하는 날로 건너뛸 수 있어.</p><p>칭호도 나와.</p><p class="dim" id="tts"></p><h3>소리</h3><p>화면 위쪽 버튼으로 끄고 켜.</p><h3>탈락하면</h3><p>모두의 직업과 밤에 움직이는 모습을 구경할 수 있고, 탈락자끼리만 채팅해. 습격당하면 아래 중 하나로 사라져. 연출만 다르고 효과는 같아.</p><p class="dim" id="fates"></p>
 <h3>직업</h3><div id="roles"></div></dialog>
 <div id="reveal" hidden><button id="rcard"><small>내 직업은</small><canvas width="96" height="96"></canvas><strong></strong><span class="tag"></span><p></p><p class="goal"></p><small>눌러서 닫기</small></button></div>
 <script src="game.js"></script>
@@ -341,20 +341,21 @@ function glow(x, y, r, c, a) { if (a <= .01) return; g.save(); g.globalComposite
 const PET = { otter: ['#a8744f', '#f0d9bd', 'dot'], frog: ['#7cc254', '#e4f3b4', 'eyes'], duck: ['#ffdc6b', '#fff3c4', 'tuft'], cat: ['#f3aa5e', '#fff0dc', 'tri'], fox: ['#e8743b', '#fff2e4', 'tri'], rabbit: ['#f1e4ea', '#ffffff', 'long'], turtle: ['#8fc48a', '#e9f2c0', ''], bear: ['#86593c', '#e2bd93', 'round'], raccoon: ['#949ca8', '#eef1f4', 'tri'], mouse: ['#bdb4cb', '#f5eef8', 'big'], penguin: ['#44577a', '#ffffff', ''], axolotl: ['#ffb1c8', '#ffe3ec', 'gill'] };
 let eyes = [];
 function body(k, x, y, s, scarf, o = {}) {
-  const [a, b, ear] = PET[k], c = sh(a), d = sh(dk(a, .22)), w = sh(b), t = o.t || 0, bob = calm ? 0 : Math.sin(t * 2.6) * 1.2, blink = (t % 3.7) < .13 ? .12 : 1;
+  const [fur, b, ear] = PET[k], c = sh(fur), d = sh(dk(fur, .22)), w = sh(b), t = o.t || 0, bob = calm ? 0 : Math.sin(t * 2.6) * 1.2, blink = (t % 3.7) < .13 ? .12 : 1;
   at(x, y, () => {
     if (o.flip) g.scale(-1, 1);
-    el(-6, -2, 6, 3.6, d); el(6, -2, 6, 3.6, d);
+    const a = o.act, A = t * 6; if (a === 'hop' || a === 'cheer') g.translate(0, -Math.abs(Math.sin(A)) * 9); if (a === 'dance') { g.rotate(Math.sin(A) * .14); g.translate(Math.sin(A) * 2, 0); } if (a === 'stretch') g.scale(.95, 1.08); if (a === 'sad') g.translate(0, 1);
+    const st = o.walk ? Math.sin(t * 13) : 0; el(-6 + st * 4, -2 - Math.max(0, st) * 3, 6, 3.6, d); el(6 - st * 4, -2 - Math.max(0, -st) * 3, 6, 3.6, d);
     if (k === 'turtle') { el(-4, -15, 17, 15, sh('#5f8a4d')); el(-4, -15, 12, 10, sh('#7ba75e')); }
     if (['fox', 'raccoon', 'otter', 'cat'].includes(k)) at(-12, -8, () => { el(-7, -4, 10, 5, c); el(-13, -7, 5, 3.6, k === 'fox' ? w : d, .6); }, 1, Math.sin(t * 2) * .12);
     g.translate(0, bob * .4);
     el(0, -14, 13, 13.5, c); el(1, -12, 8.5, 9.5, w);
-    const arm = o.work ? Math.sin(t * 16) * .7 - .6 : o.wave ? Math.sin(t * 9) * .4 - 2 : 0;
-    at(-11, -18, () => el(0, 6, 3.8, 7, c), 1, .35); at(11, -18, () => el(0, 6, 3.8, 7, c), 1, -.35 + arm);
+    const arm = a === 'cheer' || a === 'stretch' ? -2.6 : a === 'dance' ? Math.sin(A) * 1.2 - 1.2 : a === 'wave' || a === 'vote' ? Math.sin(t * 7) * (a === 'vote' ? .1 : .4) - 2.3 : o.walk ? -st * .7 : o.work ? Math.sin(t * 16) * .7 - .6 : o.wave ? Math.sin(t * 9) * .4 - 2 : 0;
+    at(-11, -18, () => el(0, 6, 3.8, 7, c), 1, a === 'cheer' || a === 'stretch' ? 2.6 : a === 'dance' ? 1.2 + Math.sin(A) * 1.2 : .35 + st * .7); at(11, -18, () => el(0, 6, 3.8, 7, c), 1, -.35 + arm);
     rr(-12, -27, 24, 7, 3.5, sh(scarf)); at(7, -23, () => rr(-3, 0, 6, 11, 3, sh(dk(scarf, .15))), 1, -.2 + Math.sin(t * 2) * .1);
-    g.translate(0, bob * .5);
+    g.translate(a === 'look' ? Math.sin(t * 2.2) * 2.5 : 0, bob * .5 + (a === 'sad' ? 4 : a === 'sneeze' ? (Math.sin(t * 5) > .3 ? 4 : -2) : 0));
     if (ear === 'tri') for (const e of [-1, 1]) { poly([[e * 6, -52], [e * 18, -63], [e * 19, -41]], c); poly([[e * 10, -51], [e * 16, -58], [e * 16.5, -45]], sh('#e79a94')); }
-    if (ear === 'round' || ear === 'big' || ear === 'dot') for (const e of [-1, 1]) { const r = ear === 'big' ? 10 : ear === 'round' ? 7 : 4.6; el(e * 15, -52, r, r, c); el(e * 15, -52, r * .55, r * .55, sh(ear === 'big' ? '#f2b8c4' : dk(a, .3))); }
+    if (ear === 'round' || ear === 'big' || ear === 'dot') for (const e of [-1, 1]) { const r = ear === 'big' ? 10 : ear === 'round' ? 7 : 4.6; el(e * 15, -52, r, r, c); el(e * 15, -52, r * .55, r * .55, sh(ear === 'big' ? '#f2b8c4' : dk(fur, .3))); }
     if (ear === 'long') for (const e of [-1, 1]) at(e * 7, -52, () => { el(0, -12, 5, 15, c); el(0, -11, 2.6, 11, sh('#f3b5c0')); }, 1, e * (.15 + Math.sin(t * 1.7) * .05));
     if (ear === 'gill') for (const e of [-1, 1]) for (let i = 0; i < 3; i++) at(e * 17, -46 + i * 6, () => el(e * 6, 0, 8, 2.6, sh('#ff7f9f')), 1, e * (i - 1) * .4 + Math.sin(t * 3 + i) * .08);
     if (ear === 'eyes') for (const e of [-1, 1]) el(e * 10, -53, 7.5, 7.5, c);
@@ -366,7 +367,8 @@ function body(k, x, y, s, scarf, o = {}) {
     if (k === 'raccoon') { el(-9, -41, 7.5, 5.6, sh('#4b5160'), .3); el(9, -41, 7.5, 5.6, sh('#4b5160'), -.3); }
     if (k === 'penguin') { el(-7, -38, 9, 11, w); el(7, -38, 9, 11, w); }
     const ey = ear === 'eyes' ? -53 : -42, ex = ear === 'eyes' ? 10 : 8;
-    for (const e of [-1, 1]) { if (ear === 'eyes') el(e * ex, ey, 5, 5, sh('#ffffff')); const m = g.getTransform(); eyes.push([m.a * e * ex + m.c * ey + m.e, m.b * e * ex + m.d * ey + m.f, Math.abs(m.a), blink]); }
+    for (const e of [-1, 1]) { if (ear === 'eyes') el(e * ex, ey, 5, 5, sh('#ffffff')); const m = g.getTransform(); eyes.push([m.a * e * ex + m.c * ey + m.e, m.b * e * ex + m.d * ey + m.f, Math.abs(m.a), ['yawn', 'sad', 'sneeze', 'stretch', 'sleep'].includes(a) ? .12 : blink]); }
+    if (a === 'yawn' || (o.talk && Math.sin(t * 15) > 0)) el(0, -32, a === 'yawn' ? 4.5 : 3.6, a === 'yawn' ? 5 : 3, '#5a2430');
     g.globalAlpha *= .6; el(-13, -35, 3.4, 2.2, sh('#ff8f8f')); el(13, -35, 3.4, 2.2, sh('#ff8f8f')); g.globalAlpha /= .6;
     if (k === 'duck' || k === 'penguin') { el(0, -35, 7, 3.6, sh('#ff9a3d')); seg(-5, -35, 5, -35, sh('#c96a1c'), 1); }
     else { if (!['frog', 'turtle', 'axolotl'].includes(k)) el(0, -38, 2.6, 1.9, '#3a2430'); g.beginPath(); g.arc(-2.6, -35.6, 2.6, .1, Math.PI - .1); g.moveTo(5.2, -35.4); g.arc(2.6, -35.6, 2.6, .1, Math.PI - .1); line('#3a2430', 1.3); }
@@ -391,6 +393,23 @@ const PAL = [...BASE, ...ramp('#5c4a82', '#2b4c74', 5), ...ramp('#2b4c74', '#123
 for (let i = 0; i < 32768; i++) { const q = [i >> 10, i >> 5 & 31, i & 31].map(v => v * 8.23); let b = 1e9, w; for (const p of PAL) { const d = 3 * (p[0] - q[0]) ** 2 + 5 * (p[1] - q[1]) ** 2 + 2 * (p[2] - q[2]) ** 2; if (d < b) { b = d; w = p; } } LUT[i] = 0xff000000 | w[2] << 16 | w[1] << 8 | w[0]; }
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v - 7.5) * .55);
 function snap() { const w = low.width, im = lo.getImageData(0, 0, w, low.height), a = im.data, u = new Uint32Array(a.buffer), c = v => v < 0 ? 0 : v > 255 ? 31 : v >> 3; for (let i = 0, j = 0; j < u.length; i += 4, j++) { const d = BAYER[(j / w & 3) << 2 | j % w & 3]; u[j] = LUT[c(a[i] + d) << 10 | c(a[i + 1] + d) << 5 | c(a[i + 2] + d)]; } lo.putImageData(im, 0, 0); }
+const soft = f => { f(); g.globalAlpha = 1; };
+const hash = n => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); }, ACTS = ['hop', 'wave', 'look', 'stretch', 'dance', 'yawn', 'sneeze'];
+function gesture(p, t) { // 광장에서 심심할 때 하는 몸짓. 사람마다 때가 다르다
+  if (calm || !S) return null; if (S.phase === 'end') return S.result.ids.includes(p.id) ? 'cheer' : 'sad'; if (S.phase === 'vote' && voteT[p.id] && now() - voteT[p.id].t < 1.6) return 'vote';
+  const q = t + p.seat * 1.9, n = Math.floor(q / 5); return q % 5 < 1.7 ? ACTS[Math.floor(hash(n + p.seat * 31) * ACTS.length)] : null;
+}
+function ambience(t) { // 물고기, 오리 가족, 연잎, 새, 반딧불이, 꽃잎, 별똥별
+  if (calm) return; const hz = H * .2, k = plaza.s;
+  for (let i = 0; i < 6; i++) { const x = W * (.06 + hash(i + 3) * .88), y = hz + (H - hz) * (.12 + hash(i + 40) * .84) + Math.sin(t * 1.1 + i) * 1.5; if (homes.some(q => Math.abs(q.x - x) < 95 * k && y < q.y + 40 * k && y > q.y - 60 * k) || Math.hypot((x - plaza.x) / plaza.rx, (y - plaza.y) / plaza.ry) < 1.35) continue; el(x, y, 12 * k, 5 * k, '#5f9a63'); el(x + 15 * k, y + 5 * k, 8 * k, 3.6 * k, '#6fae70'); if (i % 2) el(x, y - 3 * k, 4 * k, 3 * k, '#f3b7c8'); }
+  const u = (t * .012) % 1.3 - .15, dy = hz + (H - hz) * .3; for (let i = 0; i < 4; i++) { const x = W * u - i * 17 * k * (i ? 1 : 0) - (i ? 10 * k : 0), y = dy + Math.sin(t * 2 + i) * 1.5, q = k * (i ? .55 : 1); el(x, y, 13 * q, 7 * q, i ? '#ffdc6b' : '#f4f1e6'); el(x + 9 * q, y - 9 * q, 6.5 * q, 6 * q, i ? '#ffdc6b' : '#f4f1e6'); rr(x + 14 * q, y - 10 * q, 6 * q, 3 * q, 0, '#ff9a3d'); }
+  const n = Math.floor(t / 4), f = t % 4, fx0 = W * (.1 + hash(n) * .8), fy = hz + (H - hz) * (.15 + hash(n + 9) * .8); if (f < .9 && Math.hypot((fx0 - plaza.x) / plaza.rx, (fy - plaza.y) / plaza.ry) > 1.4) { const v = f / .9, x = fx0 + v * 34 * k, y = fy - Math.sin(v * Math.PI) * 34 * k; at(x, y, () => { el(0, 0, 9, 4.5, '#8fb7c9'); poly([[-8, 0], [-15, -5], [-15, 5]], '#6f9bb0'); }, k, (v - .5) * 2.2); }
+  soft(() => { if (f > .85 && f < 1.9) { const v = (f - .85); g.globalAlpha = .5 * (1 - v / 1.05); el(fx0 + 34 * k, fy, (8 + v * 26) * k, (3 + v * 9) * k); line('#dff4f8', 1.5); }
+    for (let i = 0; i < 26; i++) { const y = hz + 12 + (i * 71.3) % (H - hz - 12), x = (i * 211.7 + Math.floor(t * (3 + i % 3)) * PX) % (W + 80) - 40; g.globalAlpha = .13; seg(x, y, x + 14 + i % 4 * 7, y, '#ffffff', 1.4); }
+    if (N > .5) { for (let i = 0; i < 14; i++) { g.globalAlpha = Math.max(0, Math.sin(t * .8 + i * 2.1)) * .75; el(W * hash(i + 70) + Math.sin(t * .4 + i) * 26, hz + (H - hz) * hash(i + 90) + Math.cos(t * .33 + i * 2) * 18, 1.7, 1.7, '#e6f2a0'); } const m = t % 13; if (m < .7) { g.globalAlpha = 1 - m / .7; seg(W * .2 + m * 160, 12 + m * 50, W * .2 + m * 160 - 26, 12 + m * 50 - 8, '#fff4d8', 2); } }
+    else for (let i = 0; i < 12; i++) { const y = (hash(i + 5) * H + t * (9 + i % 3 * 3)) % (H + 20) - 10; g.globalAlpha = .7; el((hash(i + 25) * W + Math.sin(t * .7 + i) * 24 + t * 6) % W, y, 2.6, 1.7, i % 2 ? '#f7c5cf' : '#fbe3e0', t + i); } });
+  if (N < .5) for (let i = 0; i < 3; i++) { const x = (t * 26 + i * 24) % (W + 260) - 60, y = hz * (.35 + i * .13), w = Math.sin(t * 7 + i) * 3; seg(x - 6, y - w, x, y, '#6d5670', 1.8); seg(x, y, x + 6, y - w, '#6d5670', 1.8); }
+}
 function phantom(x, y, s, t, a = 1) { // 물귀신 본모습: 물기둥 몸에 늘어진 물풀
   g.save(); g.globalAlpha *= a; glow(x, y - 26 * s, 60 * s, '#3fd6ff', .5);
   at(x, y, () => {
@@ -404,7 +423,7 @@ function phantom(x, y, s, t, a = 1) { // 물귀신 본모습: 물기둥 몸에 �
 }
 
 /* ---------- 설치물 ---------- */
-const POS = { med: [-52, -66], lens: [-42, -18], net: [92, 4], bell: [4, -140], crate: [-30, -18], candle: [-16, -18], boat: [92, 14], rope: [92, 6], steal: [-8, -104], weed: [4, -92], fog: [0, -40] };
+const POS = { med: [-52, -66], lens: [-42, -18], net: [92, 4], bell: [4, -140], crate: [-30, -18], candle: [-16, -18], boat: [92, 14], rope: [92, 6], steal: [-8, -104], guard: [-22, -20], weed: [4, -92], fog: [0, -40] };
 const ITEM = {
   med: t => { glow(0, 0, 34, '#7dffa8', .8); seg(0, -16, 0, -8, '#5b4a3a', 2); rr(-8, -9, 16, 19, 6, '#5fd98a'); rr(-5, -6, 10, 13, 4, '#d9ffe0'); el(0, 0, 2.2, 5, '#4aa865', .6); rr(-6, -12, 12, 4, 2, '#3f7d4d'); },
   lens: t => { for (const e of [-9, 0, 9]) seg(0, -20, e, 2, sh('#7a5235'), 3); at(0, -22, () => { rr(-14, -5, 18, 10, 3, sh('#c98a4b')); rr(2, -7, 15, 14, 3, sh('#e0a862')); el(17, 0, 3, 7, '#bfefff'); }, 1, -.25 + Math.sin(t * .9) * .15); },
@@ -417,11 +436,12 @@ const ITEM = {
   weed: t => { for (let i = 0; i < 9; i++) { const x = -48 + i * 12; g.beginPath(); g.moveTo(x, -8 + Math.abs(i - 4) * 2); g.quadraticCurveTo(x + Math.sin(t * 2 + i) * 6, 14, x + 2, 26 + i % 3 * 9); line(i % 2 ? '#2f8f6c' : '#49b07a', 5); } },
   steal: t => { const f = Math.sin(t * 12) * 12; for (const e of [-1, 1]) { g.beginPath(); g.moveTo(e * 4, -4); g.quadraticCurveTo(e * 18, -16 - f, e * 32, -4 - f); g.quadraticCurveTo(e * 18, -2, e * 4, 4); fill(sh('#c3ced8')); } el(0, 0, 9, 11, sh('#f4f8fb')); el(0, -11, 7, 6.5, sh('#f4f8fb')); poly([[-3, -10], [3, -10], [0, -3]], sh('#ff9a3d')); rr(-7, -15, 14, 4, 0, '#262d38'); el(0, 14, 7, 8, sh('#a97a52')); },
   fog: t => { for (let i = 0; i < 9; i++) { g.globalAlpha = .5; el(-60 + i * 15, Math.sin(t + i * 1.7) * 9 + (i % 3) * 22 - 20, 38, 20, '#cfe0ea'); } g.globalAlpha = 1; },
+  guard: t => { g.beginPath(); g.moveTo(-15, -30); g.quadraticCurveTo(0, -24, 15, -30); g.quadraticCurveTo(17, -4, 0, 8); g.quadraticCurveTo(-17, -4, -15, -30); fill(sh('#c98a4b')); g.beginPath(); g.moveTo(-10, -24); g.quadraticCurveTo(0, -19, 10, -24); g.quadraticCurveTo(11, -6, 0, 2); g.quadraticCurveTo(-11, -6, -10, -24); fill(sh('#f2d9a8')); el(0, -13, 4, 4, sh('#ef6b5a')); },
 };
 function spark(x, y, n, colors, v = 90, life = .9) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, s = v * (.3 + Math.random()); fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * .3, t: now(), life: life * (.6 + Math.random() * .6), c: colors[i % colors.length], r: 2 + Math.random() * 3 }); } }
 function once(id, f) { if (!fired[id]) { fired[id] = 1; f(); } }
 function install(k, h, u, t, blue) { // u: 설치 진행도 0~1
-  if (u <= 0) return; const [ox, oy] = POS[k], x = h.x + ox * h.s, y = h.y + oy * h.s, s = h.s, hammer = ['lens', 'net', 'bell', 'crate', 'med'].includes(k);
+  if (u <= 0) return; const [ox, oy] = POS[k], x = h.x + ox * h.s, y = h.y + oy * h.s, s = h.s, hammer = ['lens', 'net', 'bell', 'crate', 'med', 'guard'].includes(k);
   if (!hammer) { const p = k === 'fog' ? ease(u * 1.6) : back(u * 2.5); g.save(); if (k === 'fog') g.globalAlpha = p; at(x, y, () => ITEM[k](t, blue), s * Math.max(.01, p)); g.restore(); if (u > .3 && k !== 'fog') once('i' + h.id + k, () => sfx('spell') || spark(x, y - 10 * s, 14, blue ? ['#7fc4ff', '#ffffff'] : ['#ffd45e', '#ffffff'], 70 * s)); return; }
   const fall = cl(u / .22), bounce = fall < 1 ? 1 - fall * fall : 0, hit = (u - .28) / .5, n = Math.floor(hit * 4), q = hit > 0 && hit < 1 ? hit * 4 % 1 : 1, sq = q < .25 ? 1 - .22 * (1 - q / .25) : 1;
   g.save(); g.translate(x, y - bounce * 110 * s); g.scale(s * (2 - sq), s * sq); ITEM[k](t); g.restore();
@@ -486,7 +506,7 @@ const PORCH = h => ({ x: h.x + 58 * h.s, y: h.y - 18 * h.s });
 function spot(i, T) { // 낮에는 광장, 밤에는 집. 바뀔 때 다리를 건너 걸어간다
   const h = homes[i], a = PORCH(h), b = seat(i), ph = S?.phase, out = !S || ['day', 'splash', 'vote', 'exile', 'end', 'lobby'].includes(ph);
   const u = calm || !S ? +out : ph === 'day' ? ease((T - i * .08) / 1.8) : ph === 'lobby' ? ease((now() - born[S.players[i].id] - 1.2) / 1.6) : ph === 'night' ? 1 - ease((T - i * .08) / 1.8) : +out;
-  const mv = u > 0 && u < 1; return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u - (mv ? Math.abs(Math.sin(now() * 11)) * 7 * h.s : 0), u, mv, flip: (b.x < a.x) === (ph !== 'night') };
+  const mv = u > 0 && u < 1; return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u - (mv ? Math.abs(Math.sin(now() * 13)) * 3 * h.s : 0), u, mv, flip: (b.x < a.x) === (ph !== 'night') };
 }
 function ground(t) {
   const { x, y, rx, ry, s } = plaza;
@@ -495,7 +515,7 @@ function ground(t) {
   g.save(); el(x, y, rx - 5 * s, ry - 4 * s); g.clip(); for (let k = 1; k < 5; k++) { el(x, y, rx * k / 4.6, ry * k / 4.6); line(sh('#bba27e'), 1.6 * s); for (let i = 0; i < k * 7; i++) { const a = i / (k * 7) * TAU + k; seg(x + Math.cos(a) * rx * k / 4.6, y + Math.sin(a) * ry * k / 4.6, x + Math.cos(a) * rx * (k + 1) / 4.6, y + Math.sin(a) * ry * (k + 1) / 4.6, sh('#bba27e'), 1.4 * s); } } g.restore();
   glow(x, y, rx * 1.2, '#ff9a4d', N * .5);
 }
-function bonfire(t) { const { x, y, s } = plaza; at(x, y, () => {
+function bonfire(t) { const { x, y, s } = plaza; if (!calm) { for (let i = 0; i < 7; i++) { const u = (t * .35 + i / 7) % 1; g.globalAlpha = (1 - u) * .8; el(x + Math.sin(u * 7 + i * 2) * 12 * s, y - (20 + u * 80) * s, 1.8 * s, 1.8 * s, '#ffd98a'); } g.globalAlpha = 1; } at(x, y, () => {
   for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; el(Math.cos(a) * 21, Math.sin(a) * 9 + 2, 6, 4.5, sh(i % 2 ? '#8d8a94' : '#a5a1a8')); }
   seg(-12, 3, 12, -5, sh('#6b4530'), 6); seg(12, 3, -12, -5, sh('#7d5238'), 6);
   for (const [w, hh, c, k] of [[13, 42, '#ff7a45', 7], [9, 30, '#ffb347', 9], [5, 18, '#fff0b0', 11]]) { const q = Math.sin(t * k) * 3; g.beginPath(); g.moveTo(-w, -4); g.bezierCurveTo(-w - 3, -hh * .5, -4 + q, -hh * .6, q, -hh - Math.sin(t * k * .7) * 4); g.bezierCurveTo(5 + q, -hh * .6, w + 3, -hh * .5, w, -4); g.quadraticCurveTo(0, 5, -w, -4); fill(c); }
@@ -547,7 +567,7 @@ function frame() {
   requestAnimationFrame(frame); if (now() - drawn < .038) return; drawn = now(); g = lo; // 24fps로 끊어 그린다
   const r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); if (r.width !== W || r.height !== H || d !== D) { W = r.width; H = r.height; D = d; const c = Math.round((W > 600 ? 3 : 2) * D); PX = c / D; cv.width = Math.round(W * D); cv.height = Math.round(H * D); low.width = Math.ceil(cv.width / c); low.height = Math.ceil(cv.height / c); } if (!W || !H) return;
   const t = now(); if (rp?.on) { rp.T += Math.min(.2, t - (frame.last ?? t)) * rp.speed; if (rp.T > S.dur) replay(rp.i, rp.speed, rp.seg + 1); } frame.last = t;
-  const T = rp ? rp.T : t - t0, ph = S?.phase, dark = !S ? 1 : { lobby: .55, night: 1, resolve: 1, dawn: 1 - ease(T / 5), end: S.result?.look === 'village' ? 0 : 1 }[ph] ?? 0; N += (dark - N) * (calm ? 1 : .04); if (Math.abs(N - dark) < .005) N = dark;
+  const T = rp ? rp.T : t - t0, ph = S?.phase, dark = !S ? 1 : { lobby: .55, night: 1, resolve: 1, dawn: 1 - ease(T / 5), end: S.result?.look === 'village' ? 0 : 1 }[ph] ?? 0; N += (dark - N) * (calm ? 1 : Math.min(1, (t - (frame.n ?? t)) * 1.1)); frame.n = t; if (Math.abs(N - dark) < .005) N = dark;
   const ps = S ? S.players : ANIMALS.slice(0, 7).map((animal, i) => ({ id: i, seat: i, animal, name: '', alive: true })), slots = ph === 'lobby' ? S.cfg.n : ps.length;
   homes = layout(slots); const h = id => { const i = ps.findIndex(p => p.id === id); return i < 0 ? null : Object.assign(homes[i], { id }); };
   // 카메라
@@ -558,7 +578,7 @@ function frame() {
   view(g, 1 / PX);
   sky(t);
   homes.forEach((q, i) => { const p = ps[i]; if (p) at(q.x, q.y + 14 * q.s, () => { g.scale(1, -.55); g.translate(Math.sin(t * 2 + i) * 2, -12); g.globalAlpha = .2; house(p, t); g.globalAlpha = 1; }, q.s); });
-  ground(t);
+  ground(t); ambience(t);
   const L = [[plaza.y + 4, () => bonfire(t)]], can = S && ['night', 'vote'].includes(ph) ? targets() : [], picked = S && (ph === 'vote' ? S.votes[S.me] : ph === 'night' ? S.act?.to : null);
   homes.forEach((q, i) => {
     const p = ps[i]; if (!p) return L.push([q.y, () => at(q.x, q.y, () => { g.globalAlpha = .6; for (const x of [-60, -20, 24, 64]) rr(x - 4, -20, 8, 32, 3, sh('#6b5a50')); rr(-78, -24, 158, 9, 3, sh('#8a7464')); g.globalAlpha = 1; }, q.s)]);
@@ -579,18 +599,19 @@ function frame() {
     if (ph === 'dawn' && p.fate) L.push([q.y + 30 * q.s, () => fate(p, q, T, t)]);
     if (ph === 'exile' && S.exiled === p.id) return L.push([1e9, () => raft(p, seat(i), q.s, T, t)]);
     const o = spot(i, T), busy = ph === 'resolve' && S.trips.some(x => x.who === p.id && x.kind !== 'boat'), gone = ph === 'dawn' && S.deaths.includes(p.id), up = S ? cl((t - born[p.id]) / .9) : 1;
-    if (p.alive && !busy && !gone && up > .7 && (o.u > 0 || ph === 'dawn' || (p.id === S?.me))) L.push([o.u > 0 ? o.y + (o.u < .5 ? 26 * q.s : 0) : q.y + .5, () => animal(p.animal, o.x, o.y, q.s * back((up - .7) * 3.3), COLORS[p.seat], { t: t + p.seat, wet: p.wet, flip: o.mv ? o.flip : o.u === 1 && o.x > plaza.x, wave: S && (ph === 'lobby' && t - born[p.id] < 4 || ph === 'end' && S.result.ids.includes(p.id)) })]);
+    if (p.alive && !busy && !gone && up > .7 && (o.u > 0 || ph === 'dawn' || (p.id === S?.me))) L.push([o.u > 0 ? o.y + (o.u < .5 ? 26 * q.s : 0) : q.y + .5, () => animal(p.animal, o.x, o.y, q.s * back((up - .7) * 3.3), COLORS[p.seat], { t: t + p.seat, wet: p.wet, walk: o.mv, act: o.mv ? null : ph === 'night' && o.u === 0 ? (S.act ? 'sleep' : null) : gesture(p, t), talk: bubble[p.id] && t - bubble[p.id].t < 2.6, flip: o.mv ? o.flip : o.u === 1 && o.x > plaza.x, wave: S && (ph === 'lobby' && t - born[p.id] < 4 || ph === 'end' && S.result.ids.includes(p.id)) })]);
   });
   if (ph === 'resolve') for (const x of S.trips) trip(x, h, T, t, L);
   L.sort((a, b) => a[0] - b[0]).forEach(x => x[1]());
   if (ph === 'vote' || ph === 'exile') { const n = {}; for (const i in S.votes) { const to = S.votes[i], a = h(+i), b = h(to), v = P(+i); if (!a || !v) continue; const k = n[to] = (n[to] ?? -1) + 1, u = ease((t - voteT[i].t) / 1.1); const bx = b ? b.x + (k - 2.5) * 17 * b.s : a.x, by = b ? b.y - 158 * b.s : a.y - 150 * a.s, fade = b ? 1 : 1 - u, x = a.x + (bx - a.x) * u, y = a.y - 90 * a.s + (by - a.y + 90 * a.s) * u - Math.sin(u * Math.PI) * 60 * a.s + Math.sin(t * 2 + k) * 2; g.globalAlpha = fade; at(x, y, () => { glow(0, 0, 34, '#ffb066', .6); rr(-8, -11, 16, 20, 5, COLORS[v.seat]); rr(-5, -8, 10, 14, 4, '#fff3dc'); rr(-5, 8, 10, 3, 1, '#6b3a2a'); }, a.s); g.globalAlpha = 1; } }
   if (ph === 'end' && !calm) { const fest = S.result.look === 'festival'; if (S.result.look !== 'ghost' && Math.random() < (fest ? .09 : .025)) sfx('boom') || spark(Math.random() * W, H * (.06 + Math.random() * .4), fest ? 60 : 26, [['#ff6b6b', '#ffd45e'], ['#6bc8ff', '#ffffff'], ['#9be8c8', '#f08fb4']][Math.random() * 3 | 0], 190, 1.6); if (S.result.look === 'ghost') for (let i = 0; i < 4; i++) phantom(W * (.14 + i * .24), H * .97 + Math.sin(t + i) * 8, 1.1 * hs + .3, t + i, .85); }
-  fx = fx.filter(p => t - p.t < p.life); for (const p of fx) { const a = t - p.t, k = a / p.life; g.globalAlpha = 1 - k; el(p.x + p.vx * a, p.y + p.vy * a + 90 * a * a, p.r * (1 - k * .5), p.r * (1 - k * .5), p.c); } g.globalAlpha = 1;
-  mist(t); const wx = ['night', 'resolve'].includes(ph) ? S.weather : 'clear';
+  fx = fx.filter(p => t - p.t < p.life); soft(() => { for (const p of fx) { const a = t - p.t, k = a / p.life; g.globalAlpha = 1 - k; el(p.x + p.vx * a, p.y + p.vy * a + 90 * a * a, p.r * (1 - k * .5), p.r * (1 - k * .5), p.c); } g.globalAlpha = 1; });
+  soft(() => { mist(t); const wx = ['night', 'resolve'].includes(ph) ? S.weather : 'clear';
   if (wx === 'fog') { for (let i = 1; i < 5; i++) mist(t * 1.4 + i * 97); g.globalAlpha = .16; g.fillStyle = '#cfe0ea'; g.fillRect(-W, -H, W * 3, H * 3); g.globalAlpha = 1; }
   if (wx === 'moon') { glow(W * .76, H * .1, W * .5, '#fff0b0', .55); el(W * .76, H * .1, H * .085, H * .085, '#fff6d8'); }
-  if (wx === 'storm') { g.globalAlpha = .55; for (let i = 0; i < 110; i++) { const y = ((i * 97.3 + (calm ? 0 : t * 620)) % (H + 60)) - 30, x = ((i * 173.1 + W * 2 - y * .3) % (W + 60)) - 30; seg(x, y, x - 5, y + 17, '#bfe0f5', 1); } g.globalAlpha = !calm && t % 7 < .1 ? .3 : 0; g.fillStyle = '#ffffff'; g.fillRect(-W, -H, W * 3, H * 3); g.globalAlpha = 1; } // 번개는 7초에 한 번만
-  snap(); g = out; out.setTransform(1, 0, 0, 1, 0, 0); out.imageSmoothingEnabled = false; out.drawImage(low, 0, 0, low.width * PX * D, low.height * PX * D); view(out, D); // 글자만 원래 해상도
+  if (wx === 'storm') { g.globalAlpha = .4; for (let i = 0; i < 80; i++) { const y = ((i * 97.3 + (calm ? 0 : t * 620)) % (H + 60)) - 30, x = ((i * 173.1 + W * 2 - y * .3) % (W + 60)) - 30; seg(x, y, x - 5, y + 17, '#bfe0f5', 1); } g.globalAlpha = 1; } }); // 눈이 아파서 번개 번쩍임은 뺐다
+  snap();
+  g = out; out.setTransform(1, 0, 0, 1, 0, 0); out.imageSmoothingEnabled = false; out.drawImage(low, 0, 0, low.width * PX * D, low.height * PX * D); view(out, D); // 글자만 원래 해상도
   if (S) ps.forEach((p, i) => label(p, homes[i])); if (S && ph !== 'night' && ph !== 'resolve') ps.forEach((p, i) => p.alive && speech(p, homes[i], spot(i, T)));
   if (S) $('clock').textContent = S.dur ? Math.max(0, Math.ceil(S.dur - T)) : '';
 }
@@ -608,13 +629,13 @@ function fate(p, q, T, t) { // 습격당한 주민이 사라지는 다섯 가지
     const up = back(u * 3) * (1 - ease((u - .7) / .25)); for (let i = 0; i < 7; i++) { const X = x + (i - 3) * 9 * s; g.beginPath(); g.moveTo(X, y + 6 * s); g.quadraticCurveTo(X + Math.sin(t * 5 + i) * 16 * s, y - 26 * s * up, x + (i - 3) * 3 * s, y - (34 + i % 3 * 14) * s * up); line(i % 2 ? '#2f8f6c' : '#49b07a', 6 * s); }
     if (u > .75) once('f' + p.id, () => drops(x, y));
   } else if (p.fate === 'bubble') {
-    const Y = y - ease((u - .2) / .7) * 130 * s, k = back(u * 4), pop = u > .9; if (!pop) { me(x + Math.sin(t * 2) * 8 * s, Y - 6 * s, s * .9); el(x + Math.sin(t * 2) * 8 * s, Y - 32 * s, 42 * s * k, 42 * s * k, '#9fe4ff44'); line('#dff8ff', 3 * s); el(x - 16 * s, Y - 50 * s, 8 * s, 5 * s, '#ffffffcc', -.6); } else once('f' + p.id, () => drops(x, Y - 30 * s, 40));
+    const Y = y - ease((u - .2) / .7) * 130 * s, k = back(u * 4), pop = u > .9; if (!pop) { me(x + Math.sin(t * 2) * 8 * s, Y - 6 * s, s * .9); el(x + Math.sin(t * 2) * 8 * s, Y - 32 * s, 42 * s * k, 42 * s * k); line('#dff8ff', 3 * s); soft(() => el(x + Math.sin(t * 2) * 8 * s, Y - 32 * s, 42 * s * k, 42 * s * k, '#9fe4ff55')); el(x - 16 * s, Y - 50 * s, 8 * s, 5 * s, '#ffffffcc', -.6); } else once('f' + p.id, () => drops(x, Y - 30 * s, 40));
   } else if (p.fate === 'whirl') {
     const X = x + 30 * s, Y = y + 34 * s, a = t * 9, k = 1 - ease((u - .15) / .75); for (let i = 5; i > 0; i--) { g.beginPath(); g.ellipse(X, Y, i * 13 * s, i * 5 * s, 0, a + i, a + i + 4.4); line(i % 2 ? '#dff8ff' : '#4fa9c8', 4 * s); } el(X, Y, 11 * s, 4 * s, '#123c50');
     me(X + Math.cos(a) * 46 * s * k * cl(u * 5) + (x - X) * (1 - cl(u * 5)), Y + Math.sin(a) * 17 * s * k * cl(u * 5) + (y - Y) * (1 - cl(u * 5)), s * (.15 + .85 * k), { flip: Math.cos(a) < 0 }); if (u > .88) once('f' + p.id, () => drops(X, Y));
   } else {
     const go = ease((u - .4) / .6), X = x + go * 150 * s, Y = y + Math.min(1, go * 5) * 28 * s + Math.sin(t * 3) * 2 * s * go, k = back(u * 4); once('f' + p.id, () => drops(x, y - 30 * s, 20)); me(X, Y, s, { t: 1 });
-    g.globalAlpha = fade * .55; rr(X - 28 * s, Y - 68 * s * k, 56 * s, 74 * s * k, 0, '#a8e6ff'); g.globalAlpha = fade; line('#eefcff', 3 * s); seg(X - 18 * s, Y - 54 * s * k, X - 18 * s, Y - 30 * s * k, '#ffffff', 5 * s);
+    soft(() => { g.globalAlpha = fade * .55; rr(X - 28 * s, Y - 68 * s * k, 56 * s, 74 * s * k, 0, '#a8e6ff'); g.globalAlpha = fade; line('#eefcff', 3 * s); }); seg(X - 18 * s, Y - 54 * s * k, X - 18 * s, Y - 30 * s * k, '#ffffff', 5 * s);
   }
   g.restore();
 }

@@ -15,6 +15,8 @@ const ROLES = {
     how: '종이배를 띄워 뒤를 밟아. 집에 있었거나 묶여 있었으면 "집에 있었어"라고 나와. 무엇을 했는지는 안 나오고, 그 사람 집에 연막이 깔리면 실패해.', tip: '습격당한 집에 간 사람을 찾으면 큰 단서야. 낮에 한 말과 실제로 간 곳이 다른지도 확인해봐.' },
   rope: { name: '경비원', side: 'village', kind: 'rope', verb: '가두기', desc: '고른 사람이 그날 밤 집 밖으로 못 나가게 해.',
     how: '배를 묶어서 남의 집에 가는 능력과 습격을 전부 막아. 폭죽장수가 불을 붙이는 것도 막아. 자기 집에 설치하는 건 못 막고, 다른 경비원에게는 안 통해.', tip: '누군가를 가둔 밤에 습격이 없었다면 그 사람을 의심해볼 만해. 단, 의사가 막았을 수도 있어.' },
+  guard: { name: '문지기', side: 'village', kind: 'guard', verb: '대신 막아서기', desc: '고른 집 앞을 지키다가 습격이 오면 그 사람 대신 쓰러져.',
+    how: '자기 집은 못 지켜. 의사가 같이 지키고 있으면 아무도 안 쓰러져. 갇히거나 그물에 걸리면 못 막아. 막아선 사실은 지켜준 사람에게만 알려줘.', tip: '정체가 확인된 탐정처럼 꼭 살려야 할 사람을 지켜.' },
   haunted: { name: '홀린 주민', side: 'village', kind: '', verb: '', desc: '안개에 홀려서 다른 직업인 줄 알고 있었어. 능력은 전부 가짜였어.',
     how: '시작할 때 다른 마을 직업 카드를 받아. 똑같이 행동하지만 효과가 없고, 정보는 엉터리로 나와. 셋째 날 아침에 안개에서 깨어나 진짜 정체를 알게 돼.', tip: '깨어나면 그동안 말한 정보가 가짜였다고 빨리 알려줘.' },
   fog: { name: '연막꾼', side: 'ghost', kind: 'fog', verb: '연막 치기', desc: '고른 집을 연막으로 덮어서 마을의 정보 수집을 막아.',
@@ -38,7 +40,7 @@ const SIDES = {
 const FATES = { wave: '큰 파도에 휩쓸려 갔어', weed: '물풀에 발목이 감겨 끌려갔어', bubble: '거대한 물방울에 갇혀 날아갔어', whirl: '소용돌이에 빙글빙글 빨려 들어갔어', ice: '꽁꽁 얼어서 둥둥 떠내려갔어' };
 const WEATHER = { clear: { name: '맑음' }, fog: { name: '짙은 안개', desc: '탐정, 파수꾼, 미행꾼이 아무것도 알아내지 못해.' }, moon: { name: '보름달', desc: '밤사이 자기 집에 몇 명이 왔는지 모두가 알게 돼.' }, storm: { name: '폭풍', desc: '배 한 척이 엉뚱한 집으로 떠내려가.' } };
 const TITLES = { vote: ['의심의 별', '#표를 받았어'], net: ['물에 젖은 단골', '그물에 #번 걸렸어'], guest: ['인기 맛집', '손님이 #명 왔어'], trip: ['밤마실 대장', '밤에 #번 나갔어'], chat: ['광장의 확성기', '#번 말했어'] };
-const VILLAGE = ['candle', 'lens', 'net', 'med', 'bell', 'boat', 'rope'];
+const VILLAGE = ['candle', 'lens', 'net', 'med', 'bell', 'boat', 'rope', 'guard'];
 const ANIMALS = ['otter', 'frog', 'duck', 'cat', 'fox', 'rabbit', 'turtle', 'bear', 'raccoon', 'mouse', 'penguin', 'axolotl'];
 const BOTS = ['보리', '콩이', '단추', '모찌', '도토리', '호두', '감자', '누룽지', '달래', '오디', '수수', '참깨'];
 const LINES = ['어젯밤 다들 어디 갔었어?', '난 집에만 있었어.', '너무 조용한 사람이 수상해.', '젖은 사람 없어?', '일단 정보부터 모으자.', '난 진짜 마을 편이야!', '성급하게 태우지 말자.'];
@@ -201,7 +203,7 @@ class Game {
     if (c.bots) for (const name of shuffle(BOTS.filter(b => !this.players.some(p => p.name === b)))) if (this.players.length < c.n) this.join(name, null, true);
     const n = this.players.length;
     if (n < 4) { this.say('sys', '최소 4명이 필요해. 봇 채우기를 켜거나 친구를 더 불러줘.'); return this.update(); }
-    const g = Math.min(c.ghosts || autoGhosts(n), Math.floor((n - 1) / 2)), s = Math.min(c.solos, Math.max(0, n - 2 * g - 1));
+    const g = Math.min(c.ghosts || autoGhosts(n), Math.floor((n - 1) / 2)), s = Math.min(c.solos, n < 6 ? 0 : n < 9 ? 1 : 2) /* 사람이 적으면 마을 편 자리를 지킨다 */;
     const roles = shuffle([...deal(['fog', 'weed', 'gull', 'sniper'].filter(k => n >= (ROLES[k].min || 0)), g, ['fog', 'weed', 'gull']), ...deal(['crate', 'raft'], s), ...deal([...VILLAGE, 'haunted'], n - g - s, VILLAGE)]);
     this.gid = Math.random().toString(36).slice(2);
     this.players.forEach((p, i) => Object.assign(p, { role: roles[i], alive: true, act: null, ready: false, wet: false, last: null, won: false, sus: null, shots: 0, shotDay: 0, loud: false, stat: { vote: 0, net: 0, guest: 0, trip: 0, chat: 0 }, mask: roles[i] === 'haunted' ? pick(VILLAGE) : null }));
@@ -253,7 +255,11 @@ class Game {
     for (const t of ok('attack')) {
       if (bell.includes(t.to)) this.bells.push(t.to);
       if (med.includes(t.to)) { this.saved.push(t.to); tell(t.to, '밤에 습격당했지만 의사가 지켜줬어.'); tell(t.who, `${nm(t.to)}네 집은 의사가 지키고 있어서 습격에 실패했어.`); }
-      else this.deaths.push(t.to);
+      else {
+        const w = ok('guard').find(x => x.to === t.to && !this.deaths.includes(x.who));
+        if (w) { tell(t.to, `${nm(w.who)}이(가) 널 대신해서 막아섰어.`); tell(t.who, `문지기가 ${nm(t.to)}을(를) 대신해서 쓰러졌어.`); }
+        this.deaths.push(w ? w.who : t.to);
+      }
     }
     for (const t of ok('med')) if (this.saved.includes(t.to)) tell(t.who, `네가 지킨 덕분에 ${nm(t.to)}이(가) 습격에서 살았어!`);
     const visitors = h => trips.filter(x => x.to === h && x.who !== h && x.out !== 'roped');
