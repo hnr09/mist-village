@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>물안개 마을</title>
-<meta name="claude:search" content="물안개 마을은 광장을 둘러싼 호수 위 마을에서 벌어지는 마피아류 추리 게임이다. 밤마다 배를 타고 남의 집에 가서 그물, 종, 망원경, 폭죽 상자를 설치하고, 낮에는 토론과 투표로 물귀신을 찾아 뗏목에 태운다. 4명부터 12명까지 인원을 정할 수 있고 빈자리는 봇이 채운다. Social deduction party game.">
+<meta name="claude:search" content="물안개 마을은 광장을 둘러싼 호수 위 마을에서 벌어지는 마피아류 추리 게임이다. 밤마다 배를 타고 남의 집에 가서 그물, 종, 망원경, 폭죽 상자를 설치하고, 낮에는 토론과 투표로 악당을 찾아 뗏목에 태운다. 4명부터 12명까지 인원을 정할 수 있고 빈자리는 봇이 채운다. Social deduction party game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <style>
@@ -64,7 +64,7 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
     <div id="banner" role="status"><strong></strong><span></span></div>
     <div id="home"><div id="card">
       <h1>물안개 마을</h1>
-      <p>밤에는 배를 타고 몰래 설치하고, 낮에는 광장에 모여 물귀신을 찾아내.</p>
+      <p>밤에는 배를 타고 몰래 설치하고, 낮에는 광장에 모여 악당을 찾아내.</p>
       <input id="name" maxlength="8" placeholder="이름 (8자까지)" aria-label="이름" autocomplete="off">
       <div id="pets" role="group" aria-label="캐릭터 고르기"></div>
       <div id="online" hidden style="display:grid;gap:10px">
@@ -72,16 +72,23 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
         <div id="join"><input id="code" maxlength="4" placeholder="방 코드 4글자" aria-label="방 코드" autocomplete="off"><button id="enter">참가</button></div>
       </div>
       <button id="solo">봇이랑 하기</button>
+      <button id="book0">직업 도감</button>
       <p id="err" role="alert"></p><p id="hint" hidden>친구랑 같이 하려면 server.js를 실행하고 그 주소로 들어오면 돼.</p>
     </div></div>
   </main>
   <aside id="panel"><div id="top"></div><div id="chat" aria-live="polite"></div>
     <form id="say"><input id="msg" maxlength="120" autocomplete="off" aria-label="채팅"><button>보내기</button></form></aside>
 </div>
+<style>
+#guide{width:min(720px,calc(100% - 24px));max-height:86dvh;background:#12333d;color:var(--ink);border:3px solid #0a1f2b;box-shadow:inset 0 0 0 3px #2c626b;padding:0 20px 20px;overflow-y:auto}
+#guide::backdrop{background:#0a1f2bcc}#guide header{position:sticky;top:0;background:#12333d;display:flex;justify-content:space-between;align-items:center;padding:14px 0 10px}
+#guide h2,#guide h3,#guide h4{margin:0}#guide h2{font-size:24px}#guide h3{font-size:20px;margin:20px 0 4px}#guide h4{font-size:17px;margin-top:14px}#guide p{margin:3px 0}#guide .dim{color:var(--soft)}
+</style>
+<dialog id="guide" aria-labelledby="gt"><header><h2 id="gt">직업 도감</h2><button id="shut">닫기</button></header><div id="roles"></div></dialog>
 <script src="game.js"></script>
 <script>
 {
-const { Game, ROLES, ANIMALS, LIMITS, autoGhosts } = Mist, $ = i => document.getElementById(i), TAU = Math.PI * 2;
+const { Game, ROLES, SIDES, ANIMALS, LIMITS, autoGhosts } = Mist, $ = i => document.getElementById(i), TAU = Math.PI * 2;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const COLORS = ['#ef6b5a', '#4fa8d8', '#f2b84b', '#6fbf73', '#b07cd8', '#f08fb4', '#3fb8a8', '#d98a4e', '#7f8fe0', '#c9d45c', '#e05c8a', '#9aa7ad'];
@@ -129,7 +136,7 @@ function banner() {
   const me = P(S.me), n = id => P(id)?.name;
   const m = { night: [`${S.day}일째 밤`, me.alive ? '무엇을 할지 골라줘' : '구경하는 중'], resolve: ['배들이 움직인다', ''],
     dawn: S.deaths.length ? [`${S.deaths.map(n).join(', ')}네 등불이 꺼졌다`, S.deaths.map(i => ROLES[P(i).role].name).join(', ')] : S.bells.length ? [`${n(S.bells[0])}네 종이 울렸다`, '모두 무사해'] : ['평화로운 아침', ''],
-    day: ['토론 시간', '누가 물귀신일까?'], vote: ['뗏목 투표', '태워 보낼 집을 골라줘'],
+    day: ['토론 시간', '누가 악당일까?'], vote: ['뗏목 투표', '태워 보낼 집을 골라줘'],
     exile: S.exiled === null ? ['아무도 떠나지 않았다', ''] : [`${n(S.exiled)}, 뗏목에 오르다`, ROLES[P(S.exiled).role].name], end: [S.result?.title, S.result ? '승리: ' + S.result.ids.map(n).join(', ') : ''] }[S.phase];
   const b = $('banner'); clearTimeout(bt); b.classList.remove('on'); if (!m) return;
   b.children[0].textContent = m[0]; b.children[1].textContent = m[1]; requestAnimationFrame(() => b.classList.add('on'));
@@ -147,7 +154,7 @@ function targets() { // 엔진 targets()와 같은 규칙. 최종 판정은 엔�
 }
 function kind() { const r = ROLES[P(S.me).role]; return sel || (S.act?.kind && !['rest', 'light'].includes(S.act.kind) ? S.act.kind : r.side === 'ghost' && S.day > 1 ? 'attack' : r.kind); }
 function choose(id) { if (!S || !targets().includes(id)) return; send(S.phase === 'vote' ? { t: 'vote', to: id } : { t: 'act', kind: kind(), to: id }); }
-const ROW = { n: '인원', ghosts: '물귀신', solos: '외톨이', night: '밤 시간', day: '토론 시간', vote: '투표 시간' };
+const ROW = { n: '인원', ghosts: '악당', solos: '중립', night: '밤 시간', day: '토론 시간', vote: '투표 시간' };
 function ui() {
   const me = P(S.me), r = ROLES[me.role], host = S.host === S.me; let h = '';
   if (S.phase === 'lobby') {
@@ -156,7 +163,7 @@ function ui() {
       h += `<div class="set"><span>${ROW[k]}</span><button data-k="${k}" data-v="${v - st}" aria-label="${ROW[k]} 줄이기" ${!host || v <= LIMITS[k][0] ? 'disabled' : ''}>-</button><b>${k === 'ghosts' && !v ? `자동 ${autoGhosts(S.cfg.n)}` : v + (st === 5 ? '초' : '명')}</b><button data-k="${k}" data-v="${v + st}" aria-label="${ROW[k]} 늘리기" ${!host || v >= LIMITS[k][1] ? 'disabled' : ''}>+</button></div>`; }
     h += `<div class="row"><button id="bots" aria-pressed="${S.cfg.bots}" ${host ? '' : 'disabled'}>빈자리 봇 채우기 ${S.cfg.bots ? '켬' : '끔'}</button>${host ? '<button class="main" id="start">시작</button>' : ''}</div>`;
   } else {
-    h = `<div class="row"><h2>${r.name}</h2><span class="tag ${r.side}">${{ village: '마을', ghost: '물귀신', solo: '외톨이' }[r.side]}</span>${me.alive ? '' : '<span class="tag">탈락, 구경 중</span>'}</div><p>${r.desc}</p>`;
+    h = `<div class="row"><h2>${r.name}</h2><span class="tag ${r.side}">${SIDES[r.side].name}</span>${me.alive ? '' : '<span class="tag">탈락, 구경 중</span>'}</div><p style="color:var(--ink)">${r.desc}</p>`;
     if (S.phase === 'night' && me.alive) {
       const k = kind(), done = S.act;
       if (r.side === 'ghost') h += `<div class="row"><button data-kind="attack" aria-pressed="${k === 'attack'}" ${S.day < 2 ? 'disabled' : ''}>습격</button><button data-kind="${r.kind}" aria-pressed="${k === r.kind}">${r.verb}</button></div>`;
@@ -168,15 +175,17 @@ function ui() {
     }
     if (S.phase === 'day' && me.alive) h += `<button id="ready" aria-pressed="${S.ready}">토론 끝내기 (${S.players.filter(p => p.alive && !p.bot && p.done).length}/${S.players.filter(p => p.alive && !p.bot && p.on).length})</button>`;
     if (S.phase === 'vote' && me.alive) h += chips(targets(), S.votes[S.me]) + `<button data-skip aria-pressed="${S.votes[S.me] === -1}">아무도 안 보내기</button>`;
+    if (S.phase !== 'end') h += `<p><b>이기는 법</b> ${SIDES[r.side].goal}</p><p><b>자세히</b> ${r.how}</p>${SIDES[r.side].more ? `<p><b>습격</b> ${SIDES[r.side].more}</p>` : ''}<p><b>팁</b> ${r.tip}</p>`;
     if (S.phase === 'end') h += `<div>${S.players.map(p => `<div class="row"><span style="color:${COLORS[p.seat]}">${esc(p.name)}</span><span class="tag ${ROLES[p.role].side}">${ROLES[p.role].name}</span>${S.result.ids.includes(p.id) ? '승리' : ''}</div>`).join('')}</div>${host ? '<button class="main" id="again">대기실로</button>' : '<p>방장이 다시 열길 기다리는 중.</p>'}`;
   }
+  h += '<button id="book">직업 도감</button>';
   if (h !== ui.h) { // 바뀔 때만 다시 그려서 초점과 스크롤을 지킨다
     const f = document.activeElement, id = $('top').contains(f) && (f.id ? '#' + f.id : [...f.attributes].filter(a => /^data-(to|k|kind|skip)$/.test(a.name)).map(a => `[${a.name}="${a.value}"]`).join('')), up = f?.getAttribute?.('aria-label'), y = $('top').scrollTop;
     $('top').innerHTML = ui.h = h; $('top').scrollTop = y;
     if (id) [...$('top').querySelectorAll(id)].find(e => e.getAttribute('aria-label') === up)?.focus();
   }
   const ch = $('chat'), low = ch.scrollHeight - ch.scrollTop - ch.clientHeight < 40;
-  ch.innerHTML = S.chat.filter(c => c.ch !== 'me' || S.phase !== 'resolve' || c.id <= lastNote || now() - t0 > 6).map(c => `<div class="${c.ch}">${c.from !== null ? `<b style="color:${COLORS[P(c.from)?.seat] || '#fff'}">${esc(P(c.from)?.name || '떠난 주민')}</b>${{ ghost: ' (물귀신끼리)', dead: ' (탈락자)' }[c.ch] || ''} ` : ''}${esc(c.text)}</div>`).join('');
+  ch.innerHTML = S.chat.filter(c => c.ch !== 'me' || S.phase !== 'resolve' || c.id <= lastNote || now() - t0 > 6).map(c => `<div class="${c.ch}">${c.from !== null ? `<b style="color:${COLORS[P(c.from)?.seat] || '#fff'}">${esc(P(c.from)?.name || '떠난 주민')}</b>${{ ghost: ' (악당끼리)', dead: ' (탈락자)' }[c.ch] || ''} ` : ''}${esc(c.text)}</div>`).join('');
   if (low) ch.scrollTop = 1e6;
   const quiet = me.alive && (S.phase === 'night' || S.phase === 'resolve') && r.side !== 'ghost';
   $('msg').disabled = quiet; $('msg').placeholder = quiet ? '밤에는 말할 수 없어' : !me.alive && S.phase !== 'end' ? '탈락자끼리 채팅' : '채팅';
@@ -186,8 +195,10 @@ $('top').onclick = e => {
   const b = e.target.closest('button'), d = b?.dataset; if (!b) return;
   if (d.k) send({ t: 'cfg', k: d.k, v: +d.v }); else if (d.to) choose(+d.to); else if (d.kind) { sel = d.kind; ui(); }
   else if ('skip' in d) send({ t: 'vote', to: -1 });
-  else ({ bots: () => send({ t: 'cfg', k: 'bots', v: !S.cfg.bots }), start: () => send({ t: 'start' }), again: () => send({ t: 'again' }), ready: () => send({ t: 'ready' }), rest: () => send({ t: 'act', kind: 'rest' }), light: () => send({ t: 'act', kind: 'light' }) })[b.id]?.();
+  else ({ book: () => $('guide').showModal(), bots: () => send({ t: 'cfg', k: 'bots', v: !S.cfg.bots }), start: () => send({ t: 'start' }), again: () => send({ t: 'again' }), ready: () => send({ t: 'ready' }), rest: () => send({ t: 'act', kind: 'rest' }), light: () => send({ t: 'act', kind: 'light' }) })[b.id]?.();
 };
+$('book0').onclick = () => $('guide').showModal(); $('shut').onclick = () => $('guide').close(); $('guide').onclick = e => e.target === $('guide') && $('guide').close();
+$('roles').innerHTML = Object.entries(SIDES).map(([k, s]) => `<h3><span class="tag ${k}">${s.name}</span></h3><p>${s.goal}. ${s.more || ''}</p>` + Object.values(ROLES).filter(r => r.side === k).map(r => `<h4>${r.name}</h4><p>${r.desc}</p><p class="dim">${r.how}</p><p class="dim">팁: ${r.tip}</p>`).join('')).join('');
 $('say').onsubmit = e => { e.preventDefault(); if ($('msg').value.trim()) send({ t: 'chat', text: $('msg').value }); $('msg').value = ''; };
 
 /* ---------- 그림 도구 ---------- */

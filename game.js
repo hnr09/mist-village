@@ -1,17 +1,33 @@
 // 물안개 마을 규칙 엔진. 서버(server.js)와 브라우저(혼자 연습)가 같이 쓴다.
 (function (root) {
 const ROLES = {
-  candle: { name: '향초지기', side: 'village', kind: 'candle', verb: '향초 켜기', desc: '고른 집에 향초를 켜. 물귀신이면 푸르게 타.' },
-  lens: { name: '망루지기', side: 'village', kind: 'lens', verb: '망원경 설치', self: 1, desc: '고른 집에 누가 찾아왔는지 전부 봐.' },
-  net: { name: '그물꾼', side: 'village', kind: 'net', verb: '그물 치기', self: 1, desc: '그 집에 온 한 명을 낚아. 능력은 실패하고, 아침에 모두 앞에서 흠뻑 젖어 있어.' },
-  med: { name: '약초꾼', side: 'village', kind: 'med', verb: '약등 걸기', desc: '고른 집을 그날 밤 습격에서 지켜. 자기 집, 같은 집 연속은 안 돼.' },
-  bell: { name: '종지기', side: 'village', kind: 'bell', verb: '종 달기', self: 1, desc: '그 집이 습격당하면 종이 울려서 마을 전체가 알게 돼.' },
-  boat: { name: '종이배꾼', side: 'village', kind: 'boat', verb: '종이배 띄우기', desc: '종이배가 고른 주민을 따라가서 어디로 갔는지 알려줘.' },
-  rope: { name: '밧줄꾼', side: 'village', kind: 'rope', verb: '배 묶기', desc: '고른 주민의 배를 묶어서 그날 밤 못 나가게 해.' },
-  fog: { name: '안개귀신', side: 'ghost', kind: 'fog', verb: '안개 깔기', desc: '고른 집에 향초·망원경·종이배가 안 통하게 해. 습격 대신 쓰는 능력이야.' },
-  weed: { name: '물풀귀신', side: 'ghost', kind: 'weed', verb: '물풀 묻히기', desc: '고른 집의 향초를 푸르게 타게 해서 누명을 씌워. 습격 대신 쓰는 능력이야.' },
-  crate: { name: '폭죽장수', side: 'solo', kind: 'crate', verb: '폭죽 상자 설치', desc: '다른 집 절반 이상에 상자를 놓고 불을 붙이면 축제가 열려 혼자 승리해.' },
-  raft: { name: '떠돌이', side: 'solo', kind: '', verb: '', desc: '투표로 뗏목에 태워지면 승리야. 밤에는 할 일이 없어.' },
+  candle: { name: '탐정', side: 'village', kind: 'candle', verb: '조사하기', desc: '밤마다 한 명을 골라 악당인지 아닌지 알아내.',
+    how: '고른 집에 촛불을 켜. 불이 푸르면 악당, 붉으면 악당이 아니야. 중립은 붉게 나와. 누명꾼이 손댄 집은 악당이 아니어도 푸르게 나오고, 연막이 깔린 집은 결과를 못 봐.', tip: '푸른 불이 한 번 나왔다고 확신하지 마. 다음 날 밤 한 번 더 조사하면 누명인지 가려낼 수 있어.' },
+  lens: { name: '파수꾼', side: 'village', kind: 'lens', verb: '망원경 설치', self: 1, desc: '고른 집에 밤새 누가 찾아왔는지 이름을 전부 봐.',
+    how: '자기 집에도 설치할 수 있어. 누가 왔는지만 나오고 무슨 일을 했는지는 안 나와. 연막이 깔리면 아무것도 못 봐. 묶여서 못 나간 사람은 안 나와.', tip: '습격당할 것 같은 집을 지켜봐. 그 집 주인이 쓰러지면 방문자 중에 범인이 있어.' },
+  net: { name: '함정꾼', side: 'village', kind: 'net', verb: '그물 설치', self: 1, desc: '고른 집에 그물을 쳐서 찾아온 한 명을 붙잡아.',
+    how: '여러 명이 오면 그중 한 명만 무작위로 걸려. 걸린 사람은 그날 밤 능력도 습격도 실패하고, 아침에 흠뻑 젖은 모습으로 모두에게 드러나. 경비원과 다른 함정꾼은 안 걸려. 자기 집에도 칠 수 있어.', tip: '젖은 사람이 꼭 악당은 아니야. 의사나 탐정이 걸렸을 수도 있으니 어디에 왜 갔는지 물어봐.' },
+  med: { name: '의사', side: 'village', kind: 'med', verb: '보호하기', desc: '고른 집 주민을 그날 밤 습격에서 살려.',
+    how: '약등을 걸어두면 습격이 와도 무사해. 자기 자신은 못 지키고, 같은 사람을 이틀 연속으로 지킬 수도 없어. 살려내면 너와 그 주민에게만 알려줘.', tip: '직업을 밝힌 탐정처럼 악당이 노릴 만한 사람을 지켜.' },
+  bell: { name: '종지기', side: 'village', kind: 'bell', verb: '경보종 설치', self: 1, desc: '고른 집이 습격당하면 마을 전체에 종이 울려.',
+    how: '의사가 살려내서 아무도 안 쓰러져도 종은 울려. 습격을 막아주지는 않아. 자기 집에도 달 수 있고, 하룻밤만 유지돼.', tip: '아무도 안 쓰러졌는데 종이 울렸다면 의사가 막은 거야. 그 집 주인은 악당이 아니라는 증거가 돼.' },
+  boat: { name: '미행꾼', side: 'village', kind: 'boat', verb: '미행하기', desc: '고른 사람이 밤에 누구 집에 갔는지 알아내.',
+    how: '종이배를 띄워 뒤를 밟아. 집에 있었거나 묶여 있었으면 "집에 있었어"라고 나와. 무엇을 했는지는 안 나오고, 그 사람 집에 연막이 깔리면 실패해.', tip: '습격당한 집에 간 사람을 찾으면 큰 단서야. 낮에 한 말과 실제로 간 곳이 다른지도 확인해봐.' },
+  rope: { name: '경비원', side: 'village', kind: 'rope', verb: '가두기', desc: '고른 사람이 그날 밤 집 밖으로 못 나가게 해.',
+    how: '배를 묶어서 남의 집에 가는 능력과 습격을 전부 막아. 폭죽장수가 불을 붙이는 것도 막아. 자기 집에 설치하는 건 못 막고, 다른 경비원에게는 안 통해.', tip: '누군가를 가둔 밤에 습격이 없었다면 그 사람을 의심해볼 만해. 단, 의사가 막았을 수도 있어.' },
+  fog: { name: '연막꾼', side: 'ghost', kind: 'fog', verb: '연막 치기', desc: '고른 집을 연막으로 덮어서 마을의 정보 수집을 막아.',
+    how: '그 집에서는 탐정, 파수꾼, 미행꾼이 아무 결과도 못 얻어. 의사, 경보종, 그물은 못 막아. 습격을 맡은 밤에는 연막을 못 써.', tip: '동료가 습격할 집에 연막을 치면 파수꾼이 봐도 안 들켜.' },
+  weed: { name: '누명꾼', side: 'ghost', kind: 'weed', verb: '누명 씌우기', desc: '고른 사람이 탐정에게 악당으로 보이게 해.',
+    how: '그날 밤 그 집을 조사하면 무조건 푸른 불이 나와. 하룻밤만 유지되고, 탐정이 조사하지 않으면 효과가 없어. 습격을 맡은 밤에는 못 써.', tip: '낮에 의심받은 사람에게 써. 탐정이 확인하러 갈 확률이 높아.' },
+  crate: { name: '폭죽장수', side: 'solo', kind: 'crate', verb: '폭죽 상자 설치', desc: '집마다 폭죽을 숨겨두고 한꺼번에 터뜨리면 혼자 이겨.',
+    how: '하룻밤에 한 집씩 설치해. 살아있는 다른 집 절반 이상에 놓으면 불 붙이기 버튼이 켜져. 상자는 계속 남지만 아침마다 상자 개수가 모두에게 알려져. 불 붙이는 밤에 갇히면 실패해.', tip: '필요한 개수가 되면 바로 터뜨려. 끌수록 의심받아.' },
+  raft: { name: '광대', side: 'solo', kind: '', verb: '', desc: '투표로 쫓겨나면 이겨. 일부러 의심을 사.',
+    how: '밤 능력은 없으니 "오늘 밤은 쉬기"를 눌러. 쫓겨나도 게임은 계속되고, 끝날 때 이긴 팀과 함께 승자로 나와. 습격당해 쓰러지면 못 이겨.', tip: '대놓고 보내달라고 하면 들켜. 말을 살짝 바꾸거나 거짓 직업을 대봐.' },
+};
+const SIDES = {
+  village: { name: '마을', goal: '투표로 악당을 전부 쫓아내면 승리' },
+  ghost: { name: '악당', goal: '살아있는 악당 수가 나머지와 같거나 많아지면 승리', more: '악당끼리는 서로 알고 밤에 채팅할 수 있어. 둘째 밤부터 능력 대신 습격을 고를 수 있는데, 팀 전체에서 하룻밤에 한 번이고 마지막에 고른 사람이 맡아.' },
+  solo: { name: '중립', goal: '어느 편도 아니고 자기 목표를 이루면 승리' },
 };
 const VILLAGE = ['candle', 'lens', 'net', 'med', 'bell', 'boat', 'rope'];
 const ANIMALS = ['otter', 'frog', 'duck', 'cat', 'fox', 'rabbit', 'turtle', 'bear', 'raccoon', 'mouse', 'penguin', 'axolotl'];
@@ -148,7 +164,7 @@ class Game {
     const roles = shuffle([...deal(['fog', 'weed'], g), ...deal(['crate', 'raft'], s), ...deal(VILLAGE, n - g - s)]);
     this.players.forEach((p, i) => Object.assign(p, { role: roles[i], alive: true, act: null, ready: false, wet: false, last: null, won: false, sus: null }));
     Object.assign(this, { day: 0, crates: [], chat: [], claim: null, result: null, votes: {} });
-    this.say('sys', `주민 ${n}명 중 물귀신 ${g}명, 외톨이 ${s}명이 숨어 있어.`);
+    this.say('sys', `주민 ${n}명 중 악당 ${g}명, 중립 ${s}명이 숨어 있어.`);
     this.night();
   }
   toLobby() { this.stop(); this.players = this.players.filter(p => p.on && !p.bot); for (const p of this.players) Object.assign(p, { alive: true, role: null, wet: false, act: null }); this.chat = []; this.day = 0; this.go('lobby', 0); }
@@ -168,7 +184,7 @@ class Game {
     const to = k => ok(k).map(t => t.to);
     // 1 밧줄 → 2 그물 → 3 설치 → 4 습격 → 5 정보
     const roped = to('rope');
-    for (const t of trips) if (roped.includes(t.who) && t.kind !== 'rope' && (t.to !== t.who || t.kind === 'light')) { t.out = 'roped'; tell(t.who, '배가 묶여 있어서 아무 데도 못 갔어.'); }
+    for (const t of trips) if (roped.includes(t.who) && t.kind !== 'rope' && (t.to !== t.who || t.kind === 'light')) { t.out = 'roped'; tell(t.who, '경비원이 배를 묶어서 아무 데도 못 갔어.'); }
     for (const t of ok('net')) {
       const v = pick(trips.filter(x => x.to === t.to && x.who !== x.to && x.out === 'ok' && !['rope', 'net'].includes(x.kind)));
       if (v) { v.out = 'netted'; this.P(v.who).wet = true; tell(v.who, '그물에 걸려 물에 빠졌어. 능력은 실패!'); }
@@ -182,19 +198,19 @@ class Game {
     this.deaths = []; this.bells = []; this.saved = [];
     for (const t of ok('attack')) {
       if (bell.includes(t.to)) this.bells.push(t.to);
-      if (med.includes(t.to)) { this.saved.push(t.to); tell(t.to, '밤에 습격당했지만 약등이 지켜줬어.'); tell(t.who, `${nm(t.to)}네 약등 때문에 실패했어.`); }
+      if (med.includes(t.to)) { this.saved.push(t.to); tell(t.to, '밤에 습격당했지만 의사가 지켜줬어.'); tell(t.who, `${nm(t.to)}네 집은 의사가 지키고 있어서 습격에 실패했어.`); }
       else this.deaths.push(t.to);
     }
-    for (const t of ok('med')) if (this.saved.includes(t.to)) tell(t.who, `네 약등이 ${nm(t.to)}을(를) 살렸어!`);
+    for (const t of ok('med')) if (this.saved.includes(t.to)) tell(t.who, `네가 지킨 덕분에 ${nm(t.to)}이(가) 습격에서 살았어!`);
     const visitors = h => trips.filter(x => x.to === h && x.who !== h && x.out !== 'roped');
     for (const t of trips) {
       if (t.out !== 'ok' || !['candle', 'lens', 'boat'].includes(t.kind)) continue;
       const w = nm(t.to), me = this.P(t.who);
-      if (this.fogged.includes(t.to)) { tell(t.who, `${w}네는 안개가 짙어서 아무것도 못 봤어.`); continue; }
+      if (this.fogged.includes(t.to)) { tell(t.who, `${w}네는 연막이 짙어서 아무것도 못 알아냈어.`); continue; }
       if (t.kind === 'candle') {
         const blue = this.side(this.P(t.to)) === 'ghost' || weed.includes(t.to);
         if (blue) me.sus = t.to;
-        tell(t.who, `${w}네 향초가 ${blue ? '푸르게 탔어. 물귀신일지도!' : '붉게 탔어. 물귀신은 아니야.'}`);
+        tell(t.who, `${w} 조사 결과: ${blue ? '푸른 불! 악당으로 보여.' : '붉은 불. 악당이 아니야.'}`);
       } else if (t.kind === 'lens') {
         const v = shuffle(visitors(t.to).filter(x => x.who !== t.who).map(x => nm(x.who)));
         tell(t.who, `${w}네 방문자: ${v.join(', ') || '없음'}`);
@@ -244,7 +260,7 @@ class Game {
     });
     if (phase === 'day') this.later(wait * 2, () => {
       const s = p.sus !== null && this.P(p.sus)?.alive ? this.P(p.sus) : null;
-      if (s) { this.claim = s.id; this.talk(p, `내 향초가 ${s.name}네에서 푸르게 탔어!`); } else if (Math.random() < .5) this.talk(p, pick(LINES)); else return;
+      if (s) { this.claim = s.id; this.talk(p, `나 탐정인데 ${s.name} 조사했더니 악당으로 나왔어!`); } else if (Math.random() < .5) this.talk(p, pick(LINES)); else return;
       this.update();
     });
     if (phase === 'vote') this.later(wait, () => {
@@ -255,6 +271,6 @@ class Game {
     });
   }
 }
-const api = { Game, ROLES, ANIMALS, LIMITS, autoGhosts };
+const api = { Game, ROLES, SIDES, ANIMALS, LIMITS, autoGhosts };
 if (typeof module !== 'undefined') module.exports = api; else root.Mist = api;
 })(globalThis);
