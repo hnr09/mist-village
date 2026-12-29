@@ -24,12 +24,12 @@ http.createServer(async (req, res) => {
       if (!m.code && rooms.size >= 200) return json({ err: '서버에 방이 너무 많아.' });
       const room = m.code ? rooms.get(String(m.code).toUpperCase()) : newRoom();
       if (!room) return json({ err: '그런 방이 없어. 코드를 확인해줘.' });
-      const r = room.game.join(m.name, m.animal); if (r.err) return json(r);
+      const r = (m.watch ? room.game.watch(m.name) : room.game.join(m.name, m.animal)); if (r.err) return json(r);
       const token = crypto.randomUUID(); room.tokens.set(token, r.p.id);
       return json({ code: room.game.code, token });
     }
     const room = rooms.get(url.searchParams.get('room')), id = room?.tokens.get(url.searchParams.get('token'));
-    if (id === undefined || !room.game.P(id)) return json({ err: '끊긴 방이야.' }, 404);
+    if (id === undefined || !room.game.who(id)) return json({ err: '끊긴 방이야.' }, 404);
     if (url.pathname === '/api/stream') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', 'x-accel-buffering': 'no' });
       room.streams.get(id)?.end(); room.streams.set(id, res); room.game.back(id);

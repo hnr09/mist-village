@@ -25,8 +25,13 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
 #card,#panel{box-shadow:inset 0 0 0 3px #2c626b}.tag{border-width:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #app{display:grid;grid-template-columns:minmax(0,1fr) 350px;height:100dvh}
-#app.home{grid-template-columns:minmax(0,1fr)}#app.home #panel,#app.home #hud{display:none}
+#app.home{grid-template-columns:minmax(0,1fr)}#app.home #jobs,#app.home #jt,#app.home #panel,#app.home #hud{display:none}
 #stage{position:relative;overflow:hidden}
+#jobs{background:#12333d;padding:10px 8px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;font-size:14px}#jobs b{margin-top:6px}#jobs button{min-height:28px;padding:1px 6px;font-size:14px;text-align:left;border:0;border-left:4px solid var(--c);box-shadow:none;background:#1b4a55}#jobs button.out{text-decoration:line-through;opacity:.5}#jobs p{margin:2px 0 6px;color:var(--soft);font-size:13px;line-height:1.4}
+#jt{position:absolute;z-index:3;right:8px;top:8px;display:none}#app.job #jobs{display:flex}
+@media(min-width:1101px){#app:not(.home){grid-template-columns:148px minmax(0,1fr) 350px}#jobs{grid-column:1;grid-row:1}#stage{grid-column:2;grid-row:1}#app.home #stage{grid-column:1}#panel{grid-column:3}}
+@media(max-width:1100px){#jt{display:block}#jobs{display:none;position:fixed;z-index:4;right:8px;top:62px;width:190px;max-height:66dvh;border:3px solid #0a1f2b}}
+#pick{width:min(520px,calc(100% - 20px));max-height:88dvh;overflow-y:auto;background:#12333d;color:var(--ink);border:3px solid #0a1f2b;padding:16px}#pick::backdrop{background:#0a1f2bcc}#pick h2{margin:0 0 6px;font-size:22px}#pick h3{margin:12px 0 6px;font-size:16px}#pick .chips button{border-bottom-color:var(--c)}#pick .row{margin-top:12px}
 #c{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;top:12px;left:12px;display:flex;gap:10px;align-items:center;background:#0d2932d9;border-radius:16px;padding:6px 16px;pointer-events:none}
 #hud b{font:22px Galmuri11,sans-serif}#clock{font:22px Galmuri11,sans-serif;color:var(--coral);font-variant-numeric:tabular-nums}
@@ -46,7 +51,7 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
 .tag{border-radius:8px;padding:2px 9px;font-size:14px;background:var(--mint);color:#0c2f2a}.tag.ghost{background:var(--blue);color:#0a2740}.tag.solo{background:#ffcf6b;color:#40290a}
 #chat{flex:1 1 120px;overflow-y:auto;background:#0f323b;border-radius:14px;padding:10px 12px;font-size:15px;min-height:80px}
 #chat div{margin-bottom:5px;overflow-wrap:anywhere}
-#chat .sys{color:var(--soft)}#chat .me{background:#ffcf6b;color:#40290a;border-radius:8px;padding:3px 9px}#chat .ghost{color:var(--blue)}#chat .dead{color:#b9a9d8}
+#chat .sys{color:var(--soft)}#chat .me{background:#ffcf6b;color:#40290a;border-radius:8px;padding:3px 9px}#chat .ghost{color:var(--blue)}#chat .watch{color:#ffcf9b}#chat .dead{color:#b9a9d8}
 #say{display:flex;gap:8px}#say button{flex:none}
 #home{position:absolute;inset:0;display:grid;place-items:center;overflow-y:auto;padding:16px}
 #card{width:min(460px,100%);background:#12333dee;border-radius:24px;padding:22px;display:grid;gap:14px}
@@ -54,13 +59,13 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
 #card p{margin:0;text-align:center;color:var(--soft)}
 #pets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 #pets button{padding:0}#pets canvas{width:100%;height:auto;display:block}
-#join{display:grid;grid-template-columns:1fr auto;gap:8px}#err{color:#ffc0ad!important}
+#join{display:grid;grid-template-columns:1fr auto auto;gap:8px}#err{color:#ffc0ad!important}
 #err:empty{display:none}
 @media(max-width:760px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:46dvh minmax(0,1fr)}#app.home{grid-template-rows:1fr}#panel{padding:10px;gap:8px}#hud{top:6px;left:6px;padding:2px 12px}#hud b,#clock{font-size:18px}#card{padding:16px;gap:10px}#top{max-height:64%}}
 </style></head><body>
 <div id="app" class="home">
   <main id="stage"><canvas id="c" role="img" aria-label="호수 위 수상가옥 마을"></canvas>
-    <div id="hud"><b id="ph"></b><span id="clock"></span></div>
+    <button id="jt" aria-expanded="false" aria-controls="jobs">직업</button><div id="hud"><b id="ph"></b><span id="clock"></span></div>
     <div id="banner" role="status"><strong></strong><span></span></div>
     <div id="home"><div id="card">
       <h1>물안개 마을</h1>
@@ -69,13 +74,14 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
       <div id="pets" role="group" aria-label="캐릭터 고르기"></div>
       <div id="online" hidden style="display:grid;gap:10px">
         <button class="main" id="make">방 만들기</button>
-        <div id="join"><input id="code" maxlength="4" placeholder="방 코드 4글자" aria-label="방 코드" autocomplete="off"><button id="enter">참가</button></div>
+        <div id="join"><input id="code" maxlength="4" placeholder="방 코드 4글자" aria-label="방 코드" autocomplete="off"><button id="enter">참가</button><button id="see">관전</button></div>
       </div>
       <button id="solo">봇이랑 하기</button>
       <button id="book0">룰북</button>
       <p id="err" role="alert"></p><p id="hint" hidden>친구랑 같이 하려면 server.js를 실행하고 그 주소로 들어오면 돼.</p>
     </div></div>
   </main>
+  <nav id="jobs" aria-label="직업 목록"></nav>
   <aside id="panel"><div id="top"></div><div id="chat" aria-live="polite"></div>
     <form id="say"><input id="msg" maxlength="120" autocomplete="off" aria-label="채팅"><button>보내기</button></form></aside>
 </div>
@@ -87,6 +93,7 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
 #guide::backdrop{background:#0a1f2bcc}#guide header{position:sticky;top:0;background:#12333d;display:flex;justify-content:space-between;align-items:center;padding:14px 0 10px}
 #guide h2,#guide h3,#guide h4{margin:0}#guide h2{font-size:24px}#guide h3{font-size:20px;margin:20px 0 4px}#guide h4{font-size:17px;margin-top:14px}#guide p{margin:3px 0}#guide .dim{color:var(--soft)}
 </style>
+<dialog id="pick" aria-labelledby="pt"><h2 id="pt"></h2><p id="pd" style="margin:0;color:var(--soft)"></p><h3>누구?</h3><div class="chips" id="pw"></div><h3>직업</h3><div class="chips" id="pr"></div><div class="row" id="pb"></div></dialog>
 <dialog id="guide" aria-labelledby="gt"><header><h2 id="gt">물안개 마을 룰북</h2><button id="shut">닫기</button></header><h3>어떤 게임이야?</h3><p>마을 사람인 척하는 악당을 찾아내는 추리 게임이야. 4~12명이 하고, 직업은 비밀로 하나씩 받아.</p>
 <h3>하루 순서</h3>
 <h4>1. 밤</h4><p>능력을 쓸 집을 하나 골라. 할 일이 없으면 쉬기를 눌러. 악당끼리만 채팅할 수 있고, 첫날 밤은 습격이 없어.</p>
@@ -94,8 +101,8 @@ button{box-shadow:inset 0 3px #ffffff2e,inset 0 -4px #0000003a}button:active{box
 <h4>3. 새벽</h4><p>습격당한 사람과 직업, 울린 종, 젖은 사람, 숨겨진 폭죽 상자 수가 모두에게 공개돼.</p>
 <h4>4. 낮 토론</h4><p>광장에 모여 이야기해. 모두 토론 끝내기를 누르면 바로 투표로 넘어가.</p>
 <h4>5. 투표</h4><p>가장 많이 뽑힌 한 명이 뗏목을 타고 떠나고 직업이 공개돼. 동점이거나 "아무도 안 보내기"가 가장 많으면 아무도 안 떠나.</p>
-<h3>밤에 처리되는 순서</h3><p>가두기, 그물, 나머지 설치, 습격, 정보 확인 순서야. 그래서 갇히거나 그물에 걸리면 습격도 실패해.</p>
-<h3>탈락하면</h3><p>모두의 직업과 밤에 움직이는 모습을 구경할 수 있고, 탈락자끼리만 채팅해. 습격당하면 아래 중 하나로 사라져. 연출만 다르고 효과는 같아.</p><p class="dim" id="fates"></p>
+<h3>밤에 처리되는 순서</h3><p>가두기, 물건 훔치기, 그물, 나머지 설치, 습격, 정보 확인 순서야. 그래서 갇히거나 그물에 걸리면 습격도 실패해.</p>
+<h3>낮 저격</h3><p>7명 이상이면 악당 중에 저격수가 나올 수 있어. 토론 중에 직업을 맞히면 상대가, 틀리면 저격수가 탈락해. 직업을 함부로 밝히지 마.</p><h3>특이한 주민</h3><p>홀린 주민, 거울 탐정, 그림자 주민은 한 판에 하나까지만 나와. 내 직업 카드가 진짜가 아닐 수도 있어.</p><h3>관전과 마커</h3><p>방 코드를 넣고 관전을 누르면 게임 중에도 구경할 수 있어. 예측 마커는 나한테만 보여.</p><h3>탈락하면</h3><p>모두의 직업과 밤에 움직이는 모습을 구경할 수 있고, 탈락자끼리만 채팅해. 습격당하면 아래 중 하나로 사라져. 연출만 다르고 효과는 같아.</p><p class="dim" id="fates"></p>
 <h3>직업</h3><div id="roles"></div></dialog>
 <div id="reveal" hidden><button id="rcard"><small>내 직업은</small><canvas width="96" height="96"></canvas><strong></strong><span class="tag"></span><p></p><p class="goal"></p><small>눌러서 닫기</small></button></div>
 <script src="game.js"></script>
@@ -114,10 +121,10 @@ function solo(name) {
   const g = new Game('연습', (p, v) => mode === g && recv(v)); mode = g;
   const { p } = g.join(name, pet); send = m => g.cmd(p.id, m); g.update();
 }
-async function online(code) {
+async function online(code, watch) {
   $('err').textContent = '';
   try {
-    const r = await (await fetch('api/join', { method: 'POST', body: JSON.stringify({ code, name: $('name').value, animal: pet }) })).json();
+    const r = await (await fetch('api/join', { method: 'POST', body: JSON.stringify({ code, name: $('name').value, animal: pet, watch }) })).json();
     if (r.err) return $('err').textContent = r.err;
     try { sessionStorage.mist = JSON.stringify(r); } catch {}
     listen(r);
@@ -132,7 +139,8 @@ function listen({ code, token }) {
 function recv(v) {
   const old = S; S = v; const k = v.phase + v.day;
   t0 = now() - (v.dur - v.left);
-  if (k !== key) { key = k; sel = null; fx = []; fired = {}; banner(); card(); lastNote = Math.max(0, ...seen); setTimeout(ui, 6100); }
+  if (k !== key) { key = k; sel = null; fx = []; fired = {}; banner(); card(); if (v.phase !== 'day' && pk.mode === 'shot') $('pick').close(); lastNote = Math.max(0, ...seen); setTimeout(ui, 6100); }
+  loadMarks();
   for (const c of v.chat) if (!seen.has(c.id)) { seen.add(c.id); if (old && c.from !== null && c.ch !== 'me') bubble[c.from] = { text: c.text, t: now() }; }
   for (const p of v.players) if (!(p.id in born)) born[p.id] = now();
   for (const i in v.votes) if (voteT[i]?.to !== v.votes[i]) voteT[i] = { to: v.votes[i], t: now() };
@@ -140,11 +148,11 @@ function recv(v) {
   $('app').classList.remove('home'); $('home').hidden = true; ui();
 }
 let lastNote = 0, sel = null, fx = [], fired = {}, voteT = {}; const seen = new Set(), bubble = {}, born = {};
-const P = id => S.players.find(p => p.id === id);
+const P = id => S.players.find(p => p.id === id) || (id === S.me && S.watch ? { id, alive: false, seat: 0, name: '' } : undefined);
 
 let rt;
 function card() { // 첫날 밤 시작할 때 내 직업을 화면 가운데에
-  clearTimeout(rt); const me = P(S.me), left = 7 - (now() - t0), show = S.phase === 'night' && S.day === 1 && left > 0; $('reveal').hidden = !show; if (!show) return;
+  clearTimeout(rt); if (S.watch) { $('reveal').hidden = true; return; } const me = P(S.me), left = 7 - (now() - t0), show = S.phase === 'night' && S.day === 1 && left > 0; $('reveal').hidden = !show; if (!show) return;
   const r = ROLES[me.role], c = $('rcard'), q = c.querySelector('canvas').getContext('2d'), keep = [g, N];
   g = q; N = 0; q.clearRect(0, 0, 96, 96); animal(me.animal, 48, 88, 1.1, COLORS[me.seat], { t: 1 }); [g, N] = keep;
   c.querySelector('strong').textContent = r.name; const s = c.querySelector('.tag'); s.className = 'tag ' + r.side; s.textContent = SIDES[r.side].name;
@@ -152,13 +160,13 @@ function card() { // 첫날 밤 시작할 때 내 직업을 화면 가운데에
   c.focus(); rt = setTimeout(hideCard, left * 1000);
 }
 /* ---------- 패널 ---------- */
-const NAMES = { lobby: '대기실', night: '밤', resolve: '깊은 밤', dawn: '새벽', day: '낮 토론', vote: '투표', exile: '뗏목', end: '게임 끝' };
+const NAMES = { splash: '저격', lobby: '대기실', night: '밤', resolve: '깊은 밤', dawn: '새벽', day: '낮 토론', vote: '투표', exile: '뗏목', end: '게임 끝' };
 let bt;
 function banner() {
   const me = P(S.me), n = id => P(id)?.name;
   const m = { night: S.day === 1 ? null : [`${S.day}일째 밤`, me.alive ? '무엇을 할지 골라줘' : '구경하는 중'], resolve: ['배들이 움직인다', ''],
     dawn: S.deaths.length ? [`${S.deaths.map(n).join(', ')} 탈락`, S.deaths.map(i => `${FATES[P(i).fate]}. 직업은 ${ROLES[P(i).role].name}`).join(', ')] : S.bells.length ? [`${n(S.bells[0])}네 종이 울렸다`, '모두 무사해'] : ['평화로운 아침', ''],
-    day: ['토론 시간', '누가 악당일까?'], vote: ['뗏목 투표', '태워 보낼 집을 골라줘'],
+    day: S.resumed ? null : ['토론 시간', '누가 악당일까?'], splash: S.splash && [`${n(S.splash.id)}, 풍덩!`, `${S.splash.hit ? '물풍선에 맞았어' : '저격이 빗나갔어'}. 직업은 ${ROLES[P(S.splash.id).role].name}`], vote: ['뗏목 투표', '태워 보낼 집을 골라줘'],
     exile: S.exiled === null ? ['아무도 떠나지 않았다', ''] : [`${n(S.exiled)}, 뗏목에 오르다`, ROLES[P(S.exiled).role].name], end: [S.result?.title, S.result ? '승리: ' + S.result.ids.map(n).join(', ') : ''] }[S.phase];
   const b = $('banner'); clearTimeout(bt); b.classList.remove('on'); if (!m) return;
   b.children[0].textContent = m[0]; b.children[1].textContent = m[1]; requestAnimationFrame(() => b.classList.add('on'));
@@ -167,12 +175,12 @@ function banner() {
 const chips = (ids, on) => `<div class="chips">${ids.map(i => `<button data-to="${i}" aria-pressed="${on === i}" style="--c:${COLORS[P(i).seat]}">${esc(P(i).name)}</button>`).join('')}</div>`;
 function targets() { // 엔진 targets()와 같은 규칙. 최종 판정은 엔진이 한다
   const me = P(S.me), A = S.players.filter(p => p.alive), r = ROLES[me.role];
-  if (!me.alive) return [];
+  if (!me.alive || S.phase === 'lobby') return [];
   if (S.phase === 'vote') return A.filter(p => p !== me).map(p => p.id);
   if (S.phase !== 'night') return [];
   const k = kind();
   if (k === 'attack') return A.filter(p => ROLES[p.role]?.side !== 'ghost').map(p => p.id);
-  return k ? A.filter(p => (r.self || p !== me) && !(k === 'med' && p.id === S.lastMed) && !(k === 'crate' && S.crates.includes(p.id))).map(p => p.id) : [];
+  return k && !(k === 'bet' && S.day > 1) ? A.filter(p => (r.self || p !== me) && !(k === 'med' && p.id === S.lastMed) && !(k === 'crate' && S.crates.includes(p.id))).map(p => p.id) : [];
 }
 function kind() { const r = ROLES[P(S.me).role]; return sel || (S.act?.kind && !['rest', 'light'].includes(S.act.kind) ? S.act.kind : r.side === 'ghost' && S.day > 1 ? 'attack' : r.kind); }
 function choose(id) { if (!S || !targets().includes(id)) return; send(S.phase === 'vote' ? { t: 'vote', to: id } : { t: 'act', kind: kind(), to: id }); }
@@ -180,27 +188,33 @@ const ROW = { n: '인원', ghosts: '악당', solos: '중립', night: '밤 시간
 function ui() {
   const me = P(S.me), r = ROLES[me.role], host = S.host === S.me; let h = '';
   if (S.phase === 'lobby') {
-    h = `<h2>${mode instanceof Game ? '봇이랑 하기' : '방 코드 ' + esc(S.code)}</h2><p>${S.players.length} / ${S.cfg.n}명 모였어.${host ? '' : ' 방장이 시작하길 기다리는 중.'}</p>`;
+    h = `<h2>${mode instanceof Game ? '봇이랑 하기' : '방 코드 ' + esc(S.code)}</h2><p>${S.players.length} / ${S.cfg.n}명 모였어.${S.watchers ? ` 관전 ${S.watchers}명.` : ''}${host ? '' : ' 방장이 시작하길 기다리는 중.'}</p>`;
     for (const k in ROW) { const v = S.cfg[k], st = ['night', 'day', 'vote'].includes(k) ? 5 : 1;
       h += `<div class="set"><span>${ROW[k]}</span><button data-k="${k}" data-v="${v - st}" aria-label="${ROW[k]} 줄이기" ${!host || v <= LIMITS[k][0] ? 'disabled' : ''}>-</button><b>${k === 'ghosts' && !v ? `자동 ${autoGhosts(S.cfg.n)}` : v + (st === 5 ? '초' : '명')}</b><button data-k="${k}" data-v="${v + st}" aria-label="${ROW[k]} 늘리기" ${!host || v >= LIMITS[k][1] ? 'disabled' : ''}>+</button></div>`; }
-    h += `<div class="row"><button id="bots" aria-pressed="${S.cfg.bots}" ${host ? '' : 'disabled'}>빈자리 봇 채우기 ${S.cfg.bots ? '켬' : '끔'}</button>${host ? '<button class="main" id="start">시작</button>' : ''}</div>`;
+    h += `<div class="row"><button id="bots" aria-pressed="${S.cfg.bots}" ${host ? '' : 'disabled'}>빈자리 봇 채우기 ${S.cfg.bots ? '켬' : '끔'}</button><button id="open" aria-pressed="${S.cfg.open}" ${host ? '' : 'disabled'}>관전자에게 직업 공개 ${S.cfg.open ? '켬' : '끔'}</button>${host ? '<button class="main" id="start">시작</button>' : ''}${S.watch ? '<button class="main" id="sit">참가하기</button>' : ''}</div>`;
+  } else if (S.watch) {
+    h = `<h2>관전 중</h2><p>${S.cfg.open ? '모두의 직업이 보여.' : '공개된 것만 보여.'} 채팅은 관전자끼리만 돼.</p>`;
+    if (S.phase === 'end') h += S.players.map(p => `<div class="row">${esc(p.name)}<span class="tag ${ROLES[p.role].side}">${ROLES[p.role].name}</span>${S.result.ids.includes(p.id) ? '승리' : ''}</div>`).join('');
   } else {
     h = `<div class="row"><h2>${r.name}</h2><span class="tag ${r.side}">${SIDES[r.side].name}</span>${me.alive ? '' : '<span class="tag">탈락, 구경 중</span>'}</div><p style="color:var(--ink)">${r.desc}</p>`;
     if (S.phase === 'night' && me.alive) {
       const k = kind(), done = S.act;
-      if (r.side === 'ghost') h += `<div class="row"><button data-kind="attack" aria-pressed="${k === 'attack'}" ${S.day < 2 ? 'disabled' : ''}>습격</button><button data-kind="${r.kind}" aria-pressed="${k === r.kind}">${r.verb}</button></div>`;
-      else if (r.verb) h += `<h3 style="margin:0">${r.verb}</h3>`;
+      if (r.side === 'ghost') h += `<div class="row"><button data-kind="attack" aria-pressed="${k === 'attack'}" ${S.day < 2 ? 'disabled' : ''}>습격</button>${r.kind ? `<button data-kind="${r.kind}" aria-pressed="${k === r.kind}">${r.verb}</button>` : ''}</div>`;
+      else if (r.verb && (r.kind !== 'bet' || S.day < 2)) h += `<h3 style="margin:0">${r.verb}</h3>`;
       for (const m of S.mates) h += `<p>${esc(P(m.id).name)}: ${m.kind === 'rest' ? '쉬는 중' : `${esc(P(m.to).name)}네 ${m.kind === 'attack' ? '습격' : ROLES[me.role].side === 'ghost' ? ROLES[P(m.id).role].verb : ''}`}</p>`;
-      if (r.kind) h += chips(targets(), done?.kind === k ? done.to : null);
+      if (r.kind || k === 'attack') h += chips(targets(), done?.kind === k ? done.to : null);
       if (me.role === 'crate') h += `<p>놓은 상자 ${S.crates.filter(i => P(i).alive).length} / 필요 ${S.crateGoal}</p>`;
       h += `<div class="row">${me.role === 'crate' ? `<button id="light" class="main" aria-pressed="${done?.kind === 'light'}" ${S.canLight ? '' : 'disabled'}>불 붙이기</button>` : ''}<button id="rest" aria-pressed="${done?.kind === 'rest'}">오늘 밤은 쉬기</button></div>`;
     }
+    if (S.phase === 'day' && me.alive && me.role === 'sniper') h += `<button id="shot" class="main" ${S.shots && !S.shotToday ? '' : 'disabled'}>저격하기 (${S.shots}발 남음)</button>`;
     if (S.phase === 'day' && me.alive) h += `<button id="ready" aria-pressed="${S.ready}">토론 끝내기 (${S.players.filter(p => p.alive && !p.bot && p.done).length}/${S.players.filter(p => p.alive && !p.bot && p.on).length})</button>`;
     if (S.phase === 'vote' && me.alive) h += chips(targets(), S.votes[S.me]) + `<button data-skip aria-pressed="${S.votes[S.me] === -1}">아무도 안 보내기</button>`;
+    if (S.absent) h += `<p><span class="tag ghost">악당만 아는 정보</span> 이번 판에 <b>${ROLES[S.absent].name}</b>은(는) 없어. 이 직업인 척하면 안전해.</p>`;
+    if (me.role === 'bet' && S.bond !== null) h += `<p>내기 상대: <b>${esc(P(S.bond).name)}</b></p>`;
     if (S.phase !== 'end') h += `<p><b>이기는 법</b> ${SIDES[r.side].goal}</p><p><b>자세히</b> ${r.how}</p>${SIDES[r.side].more ? `<p><b>습격</b> ${SIDES[r.side].more}</p>` : ''}<p><b>팁</b> ${r.tip}</p>`;
     if (S.phase === 'end') h += `<div>${S.players.map(p => `<div class="row"><span style="color:${COLORS[p.seat]}">${esc(p.name)}</span><span class="tag ${ROLES[p.role].side}">${ROLES[p.role].name}</span>${S.result.ids.includes(p.id) ? '승리' : ''}</div>`).join('')}</div>${host ? '<button class="main" id="again">대기실로</button>' : '<p>방장이 다시 열길 기다리는 중.</p>'}`;
   }
-  h += '<button id="book">룰북</button>';
+  h += `<div class="row"><button id="book">룰북</button>${S.phase === 'lobby' ? '' : '<button id="mk">예측 마커</button>'}</div>`; jobs();
   if (h !== ui.h) { // 바뀔 때만 다시 그려서 초점과 스크롤을 지킨다
     const f = document.activeElement, id = $('top').contains(f) && (f.id ? '#' + f.id : [...f.attributes].filter(a => /^data-(to|k|kind|skip)$/.test(a.name)).map(a => `[${a.name}="${a.value}"]`).join('')), up = f?.getAttribute?.('aria-label'), y = $('top').scrollTop;
     $('top').innerHTML = ui.h = h; $('top').scrollTop = y;
@@ -209,20 +223,50 @@ function ui() {
   const ch = $('chat'), low = ch.scrollHeight - ch.scrollTop - ch.clientHeight < 40;
   ch.innerHTML = S.chat.filter(c => c.ch !== 'me' || S.phase !== 'resolve' || c.id <= lastNote || now() - t0 > 6).map(c => `<div class="${c.ch}">${c.from !== null ? `<b style="color:${COLORS[P(c.from)?.seat] || '#fff'}">${esc(P(c.from)?.name || '떠난 주민')}</b>${{ ghost: ' (악당끼리)', dead: ' (탈락자)' }[c.ch] || ''} ` : ''}${esc(c.text)}</div>`).join('');
   if (low) ch.scrollTop = 1e6;
-  const quiet = me.alive && (S.phase === 'night' || S.phase === 'resolve') && r.side !== 'ghost';
-  $('msg').disabled = quiet; $('msg').placeholder = quiet ? '밤에는 말할 수 없어' : !me.alive && S.phase !== 'end' ? '탈락자끼리 채팅' : '채팅';
+  const quiet = !S.watch && me.alive && (S.phase === 'night' || S.phase === 'resolve') && r.side !== 'ghost';
+  $('msg').disabled = quiet; $('msg').placeholder = quiet ? '밤에는 말할 수 없어' : S.watch ? '관전자끼리 채팅' : !me.alive && S.phase !== 'end' ? '탈락자끼리 채팅' : '채팅';
   $('ph').textContent = NAMES[S.phase] + (S.day ? ` ${S.day}일째` : '');
 }
 $('top').onclick = e => {
   const b = e.target.closest('button'), d = b?.dataset; if (!b) return;
   if (d.k) send({ t: 'cfg', k: d.k, v: +d.v }); else if (d.to) choose(+d.to); else if (d.kind) { sel = d.kind; ui(); }
   else if ('skip' in d) send({ t: 'vote', to: -1 });
-  else ({ book: () => $('guide').showModal(), bots: () => send({ t: 'cfg', k: 'bots', v: !S.cfg.bots }), start: () => send({ t: 'start' }), again: () => send({ t: 'again' }), ready: () => send({ t: 'ready' }), rest: () => send({ t: 'act', kind: 'rest' }), light: () => send({ t: 'act', kind: 'light' }) })[b.id]?.();
+  else ({ book: () => $('guide').showModal(), mk: () => pickOpen('mark'), shot: () => pickOpen('shot'), open: () => send({ t: 'cfg', k: 'open', v: !S.cfg.open }), sit: () => send({ t: 'sit', animal: pet }), bots: () => send({ t: 'cfg', k: 'bots', v: !S.cfg.bots }), start: () => send({ t: 'start' }), again: () => send({ t: 'again' }), ready: () => send({ t: 'ready' }), rest: () => send({ t: 'act', kind: 'rest' }), light: () => send({ t: 'act', kind: 'light' }) })[b.id]?.();
 };
 $('fates').textContent = Object.values(FATES).join(' / ');
 const hideCard = () => { $('reveal').hidden = true; }; $('reveal').onclick = hideCard;
 $('book0').onclick = () => $('guide').showModal(); $('shut').onclick = () => $('guide').close(); $('guide').onclick = e => e.target === $('guide') && $('guide').close();
 $('roles').innerHTML = Object.entries(SIDES).map(([k, s]) => `<h3><span class="tag ${k}">${s.name}</span></h3><p>${s.goal}. ${s.more || ''}</p>` + Object.values(ROLES).filter(r => r.side === k).map(r => `<h4>${r.name}</h4><p>${r.desc}</p><p class="dim">${r.how}</p><p class="dim">팁: ${r.tip}</p>`).join('')).join('');
+const SC = { village: '#9be8c8', ghost: '#7fc4ff', solo: '#ffcf6b' }, TONES = { good: ['믿음', '#9be8c8'], bad: ['의심', '#ffcf6b'], evil: ['악당', '#ff8a66'] };
+let jobOpen = null;
+function jobs() {
+  const dead = S.phase === 'lobby' ? [] : S.players.filter(p => !p.alive && p.role).map(p => p.role);
+  const h = Object.entries(SIDES).map(([k, s]) => `<b>${s.name}</b>` + Object.entries(ROLES).filter(([, r]) => r.side === k).map(([id, r]) => `<button data-j="${id}" aria-expanded="${jobOpen === id}" class="${dead.includes(id) ? 'out' : ''}" style="--c:${SC[k]}">${r.name}${r.min ? ` (${r.min}명+)` : ''}</button>${jobOpen === id ? `<p>${r.desc}</p>` : ''}`).join('')).join('');
+  if (h !== jobs.h) { const y = $('jobs').scrollTop; $('jobs').innerHTML = jobs.h = h; $('jobs').scrollTop = y; if (jobOpen && $('jobs').contains(jobs.f)) $('jobs').querySelector(`[data-j="${jobOpen}"]`)?.focus(); }
+}
+$('jobs').onclick = e => { const j = e.target.closest('[data-j]')?.dataset.j; if (j) { jobOpen = jobOpen === j ? null : j; jobs(); } };
+$('jt').onclick = () => $('jt').setAttribute('aria-expanded', $('app').classList.toggle('job'));
+/* 예측 마커: 이 기기에만 저장되고 서버로 안 보낸다 */
+let marks = {}, mgid = null, pk = {};
+function loadMarks() { if (mgid === S.gid) return; mgid = S.gid; marks = {}; try { const m = JSON.parse(sessionStorage.marks); if (m.gid === mgid) marks = m.marks; } catch {} }
+function saveMarks() { try { sessionStorage.marks = JSON.stringify({ gid: mgid, marks }); } catch {} }
+function pickOpen(mode, who = null) { pk = { mode, who, role: null }; pickDraw(); if (!$('pick').open) $('pick').showModal(); }
+function pickDraw() {
+  const shot = pk.mode === 'shot', m = marks[pk.who] || {}, on = shot ? pk.role : m.role, ps = S.players.filter(p => p.id !== S.me && p.alive && !(shot && ROLES[p.role]?.side === 'ghost'));
+  $('pt').textContent = shot ? '저격하기' : '예측 마커'; $('pd').textContent = shot ? '직업을 맞히면 상대가, 틀리면 네가 탈락해.' : '나한테만 보여. 다시 누르면 지워져.';
+  $('pw').innerHTML = ps.map(p => `<button data-w="${p.id}" aria-pressed="${pk.who === p.id}" style="--c:${COLORS[p.seat]}">${esc(p.name)}</button>`).join('');
+  $('pr').innerHTML = Object.entries(ROLES).filter(([, r]) => !shot || r.side !== 'ghost').map(([k, r]) => `<button data-r="${k}" aria-pressed="${on === k}" ${pk.who === null ? 'disabled' : ''} style="--c:${SC[r.side]}">${r.name}</button>`).join('');
+  $('pb').innerHTML = (shot ? `<button class="main" data-go ${pk.who !== null && pk.role ? '' : 'disabled'}>발사</button>` : Object.entries(TONES).map(([k, [t]]) => `<button data-tone="${k}" aria-pressed="${m.tone === k}" ${pk.who === null ? 'disabled' : ''}>${t}</button>`).join('')) + '<button data-x>닫기</button>';
+}
+$('pick').onclick = e => {
+  if (e.target === $('pick')) return $('pick').close();
+  const b = e.target.closest('button'), d = b?.dataset; if (!b) return;
+  const at = [...$('pick').querySelectorAll('button')].indexOf(b), flip = (k, v) => { const m = marks[pk.who] ??= {}; m[k] = m[k] === v ? null : v; saveMarks(); };
+  if ('x' in d) return $('pick').close();
+  if ('go' in d) { send({ t: 'shot', to: pk.who, role: pk.role }); return $('pick').close(); }
+  if (d.w) pk.who = +d.w; else if (d.r) pk.mode === 'shot' ? pk.role = d.r : flip('role', d.r); else if (d.tone) flip('tone', d.tone);
+  pickDraw(); $('pick').querySelectorAll('button')[at]?.focus();
+};
 $('say').onsubmit = e => { e.preventDefault(); if ($('msg').value.trim()) send({ t: 'chat', text: $('msg').value }); $('msg').value = ''; };
 
 /* ---------- 그림 도구 ---------- */
@@ -306,7 +350,7 @@ function phantom(x, y, s, t, a = 1) { // 물귀신 본모습: 물기둥 몸에 �
 }
 
 /* ---------- 설치물 ---------- */
-const POS = { med: [-52, -66], lens: [-42, -18], net: [92, 4], bell: [4, -140], crate: [-30, -18], candle: [-16, -18], boat: [92, 14], rope: [92, 6], weed: [4, -92], fog: [0, -40] };
+const POS = { med: [-52, -66], lens: [-42, -18], net: [92, 4], bell: [4, -140], crate: [-30, -18], candle: [-16, -18], boat: [92, 14], rope: [92, 6], steal: [-8, -104], weed: [4, -92], fog: [0, -40] };
 const ITEM = {
   med: t => { glow(0, 0, 34, '#7dffa8', .8); seg(0, -16, 0, -8, '#5b4a3a', 2); rr(-8, -9, 16, 19, 6, '#5fd98a'); rr(-5, -6, 10, 13, 4, '#d9ffe0'); el(0, 0, 2.2, 5, '#4aa865', .6); rr(-6, -12, 12, 4, 2, '#3f7d4d'); },
   lens: t => { for (const e of [-9, 0, 9]) seg(0, -20, e, 2, sh('#7a5235'), 3); at(0, -22, () => { rr(-14, -5, 18, 10, 3, sh('#c98a4b')); rr(2, -7, 15, 14, 3, sh('#e0a862')); el(17, 0, 3, 7, '#bfefff'); }, 1, -.25 + Math.sin(t * .9) * .15); },
@@ -317,6 +361,7 @@ const ITEM = {
   boat: t => at(0, Math.sin(t * 3) * 2, () => { poly([[-15, -5], [15, -5], [8, 5], [-8, 5]], '#ffffff'); poly([[-6, -5], [0, -20], [6, -5]], '#dbe9f5'); }),
   rope: t => { seg(-22, -18, -22, 10, sh('#7a5235'), 5); g.beginPath(); g.moveTo(-22, -8); g.bezierCurveTo(-8, 8, 4, -14, 14, 2); line('#f2d28a', 4); for (let i = 0; i < 3; i++) { el(-22, -10 + i * 5, 7, 2.6); line('#f2d28a', 3); } },
   weed: t => { for (let i = 0; i < 9; i++) { const x = -48 + i * 12; g.beginPath(); g.moveTo(x, -8 + Math.abs(i - 4) * 2); g.quadraticCurveTo(x + Math.sin(t * 2 + i) * 6, 14, x + 2, 26 + i % 3 * 9); line(i % 2 ? '#2f8f6c' : '#49b07a', 5); } },
+  steal: t => { const f = Math.sin(t * 12) * 12; for (const e of [-1, 1]) { g.beginPath(); g.moveTo(e * 4, -4); g.quadraticCurveTo(e * 18, -16 - f, e * 32, -4 - f); g.quadraticCurveTo(e * 18, -2, e * 4, 4); fill(sh('#c3ced8')); } el(0, 0, 9, 11, sh('#f4f8fb')); el(0, -11, 7, 6.5, sh('#f4f8fb')); poly([[-3, -10], [3, -10], [0, -3]], sh('#ff9a3d')); rr(-7, -15, 14, 4, 0, '#262d38'); el(0, 14, 7, 8, sh('#a97a52')); },
   fog: t => { for (let i = 0; i < 9; i++) { g.globalAlpha = .5; el(-60 + i * 15, Math.sin(t + i * 1.7) * 9 + (i % 3) * 22 - 20, 38, 20, '#cfe0ea'); } g.globalAlpha = 1; },
 };
 function spark(x, y, n, colors, v = 90, life = .9) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, s = v * (.3 + Math.random()); fx.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - v * .3, t: now(), life: life * (.6 + Math.random() * .6), c: colors[i % colors.length], r: 2 + Math.random() * 3 }); } }
@@ -385,7 +430,7 @@ function layout(n) { // 광장 둘레에 집을 같은 간격으로 놓고, 겹�
 const seat = i => { const h = homes[i], a = Math.atan2((h.y - 40 * h.s - plaza.y) / plaza.ry, (h.x - plaza.x) / plaza.rx); return { x: plaza.x + Math.cos(a) * plaza.rx * .74, y: plaza.y + Math.sin(a) * plaza.ry * .74 + 8 * h.s }; };
 const PORCH = h => ({ x: h.x + 58 * h.s, y: h.y - 18 * h.s });
 function spot(i, T) { // 낮에는 광장, 밤에는 집. 바뀔 때 다리를 건너 걸어간다
-  const h = homes[i], a = PORCH(h), b = seat(i), ph = S?.phase, out = !S || ['day', 'vote', 'exile', 'end', 'lobby'].includes(ph);
+  const h = homes[i], a = PORCH(h), b = seat(i), ph = S?.phase, out = !S || ['day', 'splash', 'vote', 'exile', 'end', 'lobby'].includes(ph);
   const u = calm || !S ? +out : ph === 'day' ? ease((T - i * .08) / 1.8) : ph === 'lobby' ? ease((now() - born[S.players[i].id] - 1.2) / 1.6) : ph === 'night' ? 1 - ease((T - i * .08) / 1.8) : +out;
   const mv = u > 0 && u < 1; return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u - (mv ? Math.abs(Math.sin(now() * 11)) * 7 * h.s : 0), u, mv, flip: (b.x < a.x) === (ph !== 'night') };
 }
@@ -435,6 +480,7 @@ function label(p, h) {
   const f = Math.max(13, 15 * h.s) / Math.max(1, cam.z * .8), y = h.y + 26 * h.s, me = p.id === S.me; g.font = `${f}px Galmuri11,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   const r = p.role && (!p.alive || S.phase === 'end' || (P(S.me).alive ? me || ROLES[p.role].side === 'ghost' : true)) ? ' · ' + ROLES[p.role].name : '', s = p.name + (h.s > .5 || !p.alive || me ? r : ''), w = g.measureText(s).width + 16;
   rr(h.x - w / 2, y - f * .72, w, f * 1.44, 0, me ? '#ffcf6b' : '#0d2932d9'); g.fillStyle = me ? '#40290a' : p.alive ? '#eefaf4' : '#93a5ab'; g.fillText(s, h.x, y + 1);
+  const m = p.alive && S.phase !== 'end' && marks[p.id]; if (m && (m.role || m.tone)) { const q = [m.role && ROLES[m.role].name + '?', m.tone && TONES[m.tone][0]].filter(Boolean).join(' · '), v = g.measureText(q).width + 14, Y = y - f * 1.6; rr(h.x - v / 2, Y - f * .72, v, f * 1.44, 0, m.tone ? TONES[m.tone][1] : SC[ROLES[m.role].side]); g.fillStyle = '#12333d'; g.fillText(q, h.x, Y + 1); }
 }
 function speech(p, h, o) {
   const b = bubble[p.id]; if (!b || now() - b.t > 5) return; const u = back((now() - b.t) * 4), f = Math.max(13, 14 * h.s); g.font = `${f}px Galmuri11,sans-serif`;
@@ -474,6 +520,7 @@ function frame() {
       const quiet = ph === 'night' || ph === 'resolve', away = ph === 'resolve' && S.trips.some(x => x.who === p.id && x.kind !== 'boat');
       if (!away && !quiet && p.alive) skiff(q.x + 100 * q.s, q.y + 12 * q.s, q.s * .8, 0, t, COLORS[p.seat]);
     }]);
+    if (ph === 'splash' && S.splash.id === p.id) L.push([1e9, () => splash(p, seat(i), q.s, T, t)]);
     if (ph === 'dawn' && p.fate) L.push([q.y + 30 * q.s, () => fate(p, q, T, t)]);
     if (ph === 'exile' && S.exiled === p.id) return L.push([1e9, () => raft(p, seat(i), q.s, T, t)]);
     const o = spot(i, T), busy = ph === 'resolve' && S.trips.some(x => x.who === p.id && x.kind !== 'boat'), gone = ph === 'dawn' && S.deaths.includes(p.id), up = S ? cl((t - born[p.id]) / .9) : 1;
@@ -512,19 +559,26 @@ function fate(p, q, T, t) { // 습격당한 주민이 사라지는 다섯 가지
   }
   g.restore();
 }
+function splash(p, o, s, T, t) { // 물풍선이 날아와 터지고 주민이 물에 빠진다
+  const u = cl(T / 1.3), hit = u >= 1, k = cl((T - 1.3) / 2.2), X = o.x + (plaza.x + plaza.rx + 70 * s - o.x) * ease(k), Y = o.y - Math.sin(k * Math.PI) * 90 * s + ease(k) * 34 * s;
+  if (k < 1) animal(p.animal, X, Y, s, COLORS[p.seat], { t, wet: hit, flip: hit && t * 8 % 2 < 1 });
+  if (!hit) { const x = o.x - 260 * s * (1 - u), y = o.y - 34 * s - Math.sin(u * Math.PI) * 130 * s; el(x, y, 17 * s, 20 * s, '#ff7f9f'); el(x - 6 * s, y - 7 * s, 4 * s, 5 * s, '#ffffff'); poly([[x - 4 * s, y + 24 * s], [x, y + 18 * s], [x + 4 * s, y + 24 * s]], '#ff7f9f'); }
+  else once('pop', () => spark(o.x, o.y - 34 * s, 46, ['#bff0ff', '#ffffff', '#ff7f9f'], 190 * s));
+  if (k >= 1) once('sink', () => spark(X, Y, 40, ['#bff0ff', '#ffffff'], 170 * s));
+}
 function raft(p, o, s, T, t) {
   const dx = plaza.x, dy = plaza.y + plaza.ry + 24 * s, go = ease((T - 3.4) / 4.2), k = s, x = dx - (1 - ease(T / 1.6)) * 200 * s + go * W * .3, y = dy + Math.sin(go * 5) * 10 * s; g.globalAlpha = 1 - cl((T - 6.2) / 1.4);
   at(x, y, () => { for (let i = 0; i < 4; i++) rr(-36, -8 + i * 5, 72, 6, 3, sh(i % 2 ? '#b98a5c' : '#a3764b')); for (const e of [-22, 22]) rr(e - 2, -9, 4, 22, 1, sh('#f2d28a')); seg(-28, -6, -28, -62, sh('#7a5235'), 3); poly([[-26, -60], [2, -46], [-26, -32]], sh(COLORS[p.seat])); }, k);
   const j = cl((T - 1.8) / .8), X = o.x, Y = o.y; animal(p.animal, j < 1 ? X + (x - X) * j : x, (j < 1 ? Y + (y - 2 * k - Y) * j : y - 2 * k) - Math.sin(j * Math.PI) * 50 * s, j < 1 ? s : k, COLORS[p.seat], { t, wave: T > 3.2 }); g.globalAlpha = 1;
 }
 const pointAt = e => { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left - W / 2) / cam.z + W / 2 + cam.x, y = (e.clientY - r.top - H / 2) / cam.z + H / 2 + cam.y, i = homes.findIndex(q => Math.abs(x - q.x) < 88 * q.s && y > q.y - 150 * q.s && y < q.y + 38 * q.s); return S?.players[i]?.id ?? null; };
-cv.onpointermove = e => { hover = pointAt(e); cv.style.cursor = S && hover !== null && targets().includes(hover) ? 'pointer' : ''; }; cv.onclick = e => { if (S && ['night', 'vote'].includes(S.phase)) choose(pointAt(e)); };
+cv.onpointermove = e => { hover = pointAt(e); cv.style.cursor = S && hover !== null && targets().includes(hover) ? 'pointer' : ''; }; cv.onclick = e => { const id = S && pointAt(e); if (!S || id === null) return; if (targets().length) choose(id); else if (S.phase !== 'lobby' && S.phase !== 'end' && id !== S.me && P(id).alive) pickOpen('mark', id); };
 
 /* ---------- 첫 화면 ---------- */
 $('pets').innerHTML = ANIMALS.map((a, i) => `<button data-a="${a}" aria-label="${['수달', '개구리', '오리', '고양이', '여우', '토끼', '거북이', '곰', '너구리', '쥐', '펭귄', '아홀로틀'][i]}" aria-pressed="${a === pet}"><canvas width="44" height="44"></canvas></button>`).join('');
 { const keep = g; N = 0; $('pets').querySelectorAll('canvas').forEach((c, i) => { g = c.getContext('2d'); animal(ANIMALS[i], 22, 41, .52, COLORS[i], { t: 1 }); }); g = keep; N = 1; }
 $('pets').onclick = e => { const b = e.target.closest('button'); if (!b) return; pet = b.dataset.a; $('pets').querySelectorAll('button').forEach(q => q.setAttribute('aria-pressed', q === b)); };
-$('make').onclick = () => online(); $('enter').onclick = () => $('code').value.trim() ? online($('code').value.trim()) : $('err').textContent = '방 코드를 적어줘.'; $('solo').onclick = () => solo($('name').value);
+$('make').onclick = () => online(); $('enter').onclick = () => $('code').value.trim() ? online($('code').value.trim()) : $('err').textContent = '방 코드를 적어줘.'; $('see').onclick = () => $('code').value.trim() ? online($('code').value.trim(), true) : $('err').textContent = '방 코드를 적어줘.'; $('solo').onclick = () => solo($('name').value);
 fetch('api/ping').then(r => r.json()).then(r => { if (!r.mist) throw 0; $('online').hidden = false; let s; try { s = JSON.parse(sessionStorage.mist); } catch {} if (s) listen(s); }).catch(() => { $('hint').hidden = false; $('solo').className = 'main'; });
 frame();
 }
